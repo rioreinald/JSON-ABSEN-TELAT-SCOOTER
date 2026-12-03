@@ -138,6 +138,12 @@
           <button onclick="copyWaRecap()" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition">
             <i class="fa-brands fa-whatsapp"></i> Salin Rekap WA
           </button>
+          <button type="button" onclick="exportExcelRekapDanSlip()" class="bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition" title="Export Excel lengkap: Rekapitulasi + Slip Individu Perlembar">
+            <i class="fa-solid fa-file-excel"></i> Export Excel (Rekap + Slip)
+          </button>
+          <button type="button" onclick="cetakSlipPerlembar()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition" title="Buka halaman cetak slip potongan individu 1 lembar per karyawan">
+            <i class="fa-solid fa-receipt"></i> Slip Individu Perlembar
+          </button>
         </div>
       </div>
 
@@ -1086,6 +1092,456 @@
           </div>
         </div>
       `).join("");
+    }
+
+
+    function xmlEscape(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildWorkbookXml() {
+      recalculateAllStats();
+
+      // Sheet 1: REKAPITULASI
+      let rekapRows = `
+        <Row ss:Height="26">
+          <Cell ss:StyleID="TitleStyle" ss:MergeAcross="7"><Data ss:Type="String">SCOOTER OPERATIONS — REKAPITULASI KETERLAMBATAN &amp; POTONGAN DENDA (DESEMBER 2026)</Data></Cell>
+        </Row>
+        <Row ss:Height="20">
+          <Cell ss:StyleID="BoldStyle"><Data ss:Type="String">Tarif / Menit:</Data></Cell>
+          <Cell ss:StyleID="CurrencyBold"><Data ss:Type="Number">${TARIF_PER_MENIT}</Data></Cell>
+          <Cell ss:StyleID="MetaStyle" ss:MergeAcross="5"><Data ss:Type="String">Periode: Desember 2026 | Dihasilkan otomatis dari data.json</Data></Cell>
+        </Row>
+        <Row ss:Height="22">
+          <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">No</Data></Cell>
+          <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">ID</Data></Cell>
+          <Cell ss:StyleID="HeaderLeft"><Data ss:Type="String">Nama Karyawan</Data></Cell>
+          <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">Divisi</Data></Cell>
+          <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">Frekuensi</Data></Cell>
+          <Cell ss:StyleID="HeaderRight"><Data ss:Type="String">Total Menit</Data></Cell>
+          <Cell ss:StyleID="HeaderRight"><Data ss:Type="String">Total Potongan</Data></Cell>
+          <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">Status</Data></Cell>
+        </Row>
+      `;
+
+      const startRow = 4;
+      globalData.forEach((emp, i) => {
+        const r = startRow + i;
+        const menit = Number(emp.telat_menit) || 0;
+        const kejadian = Number(emp.kejadian) || 0;
+        const isLate = menit > 0;
+        rekapRows += `
+          <Row ss:Height="20">
+            <Cell ss:StyleID="CellCenter"><Data ss:Type="Number">${i + 1}</Data></Cell>
+            <Cell ss:StyleID="CellCenter"><Data ss:Type="Number">${Number(emp.id) || (i + 1)}</Data></Cell>
+            <Cell ss:StyleID="CellBoldLeft"><Data ss:Type="String">${xmlEscape(emp.nama)}</Data></Cell>
+            <Cell ss:StyleID="CellCenter"><Data ss:Type="String">${xmlEscape(emp.divisi)}</Data></Cell>
+            <Cell ss:StyleID="CellCenter"><Data ss:Type="Number">${kejadian}</Data></Cell>
+            <Cell ss:StyleID="NumRight"><Data ss:Type="Number">${menit}</Data></Cell>
+            <Cell ss:StyleID="${isLate ? "AlertCurrency" : "CurrencyCell"}" ss:Formula="=RC[-1]*R2C2"><Data ss:Type="Number">${menit * TARIF_PER_MENIT}</Data></Cell>
+            <Cell ss:StyleID="${isLate ? "AlertBadge" : "OkBadge"}" ss:Formula='=IF(RC[-2]&gt;0,"POTONGAN","NIHIL")'><Data ss:Type="String">${isLate ? "POTONGAN" : "NIHIL"}</Data></Cell>
+          </Row>
+        `;
+      });
+
+      const endRow = startRow + globalData.length - 1;
+      rekapRows += `
+        <Row ss:Height="23">
+          <Cell ss:StyleID="TotalLabel" ss:MergeAcross="3"><Data ss:Type="String">TOTAL KESELURUHAN</Data></Cell>
+          <Cell ss:StyleID="TotalCenter" ss:Formula="=SUM(R${startRow}C5:R${endRow}C5)"><Data ss:Type="Number">0</Data></Cell>
+          <Cell ss:StyleID="TotalRight" ss:Formula="=SUM(R${startRow}C6:R${endRow}C6)"><Data ss:Type="Number">0</Data></Cell>
+          <Cell ss:StyleID="TotalCurrency" ss:Formula="=SUM(R${startRow}C7:R${endRow}C7)"><Data ss:Type="Number">0</Data></Cell>
+          <Cell ss:StyleID="TotalCenter"><Data ss:Type="String">-</Data></Cell>
+        </Row>
+      `;
+
+      // Sheet 2: SLIP INDIVIDU (terstruktur perlembar slip dalam satu sheet cetak)
+      let slipRows = "";
+      globalData.forEach((emp, idx) => {
+        const logs = Array.isArray(emp.log) ? emp.log : [];
+        slipRows += `
+          <Row ss:Height="22">
+            <Cell ss:StyleID="TitleStyle" ss:MergeAcross="4"><Data ss:Type="String">SLIP POTONGAN KETERLAMBATAN — ${xmlEscape(emp.nama)} (${xmlEscape(emp.divisi)})</Data></Cell>
+          </Row>
+          <Row ss:Height="18">
+            <Cell ss:StyleID="MetaStyle" ss:MergeAcross="4"><Data ss:Type="String">Periode: Desember 2026 | ID: ${xmlEscape(emp.id || (idx + 1))} | Tarif: Rp ${TARIF_PER_MENIT.toLocaleString("id-ID")}/mnt</Data></Cell>
+          </Row>
+          <Row ss:Height="20">
+            <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">No</Data></Cell>
+            <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">Tanggal</Data></Cell>
+            <Cell ss:StyleID="HeaderLeft"><Data ss:Type="String">Shift &amp; Keterangan</Data></Cell>
+            <Cell ss:StyleID="HeaderRight"><Data ss:Type="String">Menit</Data></Cell>
+            <Cell ss:StyleID="HeaderRight"><Data ss:Type="String">Potongan</Data></Cell>
+          </Row>
+        `;
+
+        if (logs.length === 0) {
+          slipRows += `
+            <Row ss:Height="19">
+              <Cell ss:StyleID="CellCenter"><Data ss:Type="String">-</Data></Cell>
+              <Cell ss:StyleID="CellCenter"><Data ss:Type="String">-</Data></Cell>
+              <Cell ss:StyleID="CellLeft"><Data ss:Type="String">Tidak ada catatan keterlambatan</Data></Cell>
+              <Cell ss:StyleID="NumRight"><Data ss:Type="Number">0</Data></Cell>
+              <Cell ss:StyleID="CurrencyCell"><Data ss:Type="Number">0</Data></Cell>
+            </Row>
+          `;
+        } else {
+          logs.forEach((lg, lIdx) => {
+            const menitItem = Number(lg.menit) || 0;
+            const ketShift = `${lg.shift || "-"}${lg.jam_jadwal_mid ? " (" + lg.jam_jadwal_mid + ")" : lg.jam_jadwal_acuan ? " (" + lg.jam_jadwal_acuan + ")" : ""}${lg.jam ? " • Masuk " + lg.jam : ""}`;
+            slipRows += `
+              <Row ss:Height="19">
+                <Cell ss:StyleID="CellCenter"><Data ss:Type="Number">${lIdx + 1}</Data></Cell>
+                <Cell ss:StyleID="CellCenter"><Data ss:Type="String">${xmlEscape(lg.tgl || "-")}</Data></Cell>
+                <Cell ss:StyleID="CellLeft"><Data ss:Type="String">${xmlEscape(ketShift)}</Data></Cell>
+                <Cell ss:StyleID="NumRight"><Data ss:Type="Number">${menitItem}</Data></Cell>
+                <Cell ss:StyleID="AlertCurrency"><Data ss:Type="Number">${menitItem * TARIF_PER_MENIT}</Data></Cell>
+              </Row>
+            `;
+          });
+        }
+
+        const totalMntEmp = Number(emp.telat_menit) || 0;
+        const totalDndEmp = totalMntEmp * TARIF_PER_MENIT;
+        slipRows += `
+          <Row ss:Height="22">
+            <Cell ss:StyleID="TotalLabel" ss:MergeAcross="2"><Data ss:Type="String">TOTAL POTONGAN ${xmlEscape(emp.nama)}</Data></Cell>
+            <Cell ss:StyleID="TotalRight"><Data ss:Type="Number">${totalMntEmp}</Data></Cell>
+            <Cell ss:StyleID="TotalCurrency"><Data ss:Type="Number">${totalDndEmp}</Data></Cell>
+          </Row>
+          <Row ss:Height="12"></Row>
+        `;
+      });
+
+      // Sheet 3+: Satu sheet khusus perlembar slip individu (1 lembar per orang)
+      const perPersonSheets = globalData.map((emp, idx) => {
+        const safeSheetName = xmlEscape(`${String(emp.nama || "KARYAWAN").slice(0, 22)}_${idx + 1}`);
+        const logs = Array.isArray(emp.log) ? emp.log : [];
+        let rowsXml = `
+          <Row ss:Height="24">
+            <Cell ss:StyleID="TitleStyle" ss:MergeAcross="4"><Data ss:Type="String">SLIP POTONGAN KETERLAMBATAN — ${xmlEscape(emp.nama)}</Data></Cell>
+          </Row>
+          <Row ss:Height="19">
+            <Cell ss:StyleID="MetaStyle" ss:MergeAcross="4"><Data ss:Type="String">Divisi: ${xmlEscape(emp.divisi)} | Periode: Desember 2026 | Tarif: Rp ${TARIF_PER_MENIT.toLocaleString("id-ID")}/mnt</Data></Cell>
+          </Row>
+          <Row ss:Height="21">
+            <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">No</Data></Cell>
+            <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">Tanggal</Data></Cell>
+            <Cell ss:StyleID="HeaderLeft"><Data ss:Type="String">Shift &amp; Jam</Data></Cell>
+            <Cell ss:StyleID="HeaderRight"><Data ss:Type="String">Menit</Data></Cell>
+            <Cell ss:StyleID="HeaderRight"><Data ss:Type="String">Potongan</Data></Cell>
+          </Row>
+        `;
+        if (logs.length === 0) {
+          rowsXml += `
+            <Row ss:Height="20">
+              <Cell ss:StyleID="CellCenter"><Data ss:Type="String">-</Data></Cell>
+              <Cell ss:StyleID="CellCenter"><Data ss:Type="String">-</Data></Cell>
+              <Cell ss:StyleID="CellLeft"><Data ss:Type="String">Tidak ada keterlambatan</Data></Cell>
+              <Cell ss:StyleID="NumRight"><Data ss:Type="Number">0</Data></Cell>
+              <Cell ss:StyleID="CurrencyCell"><Data ss:Type="Number">0</Data></Cell>
+            </Row>
+          `;
+        } else {
+          logs.forEach((lg, lIdx) => {
+            const m = Number(lg.menit) || 0;
+            const ket = `${lg.shift || "-"}${lg.jam_jadwal_mid ? " (" + lg.jam_jadwal_mid + ")" : lg.jam_jadwal_acuan ? " (" + lg.jam_jadwal_acuan + ")" : ""}${lg.jam ? " • Masuk " + lg.jam : ""}`;
+            rowsXml += `
+              <Row ss:Height="20">
+                <Cell ss:StyleID="CellCenter"><Data ss:Type="Number">${lIdx + 1}</Data></Cell>
+                <Cell ss:StyleID="CellCenter"><Data ss:Type="String">${xmlEscape(lg.tgl || "-")}</Data></Cell>
+                <Cell ss:StyleID="CellLeft"><Data ss:Type="String">${xmlEscape(ket)}</Data></Cell>
+                <Cell ss:StyleID="NumRight"><Data ss:Type="Number">${m}</Data></Cell>
+                <Cell ss:StyleID="AlertCurrency"><Data ss:Type="Number">${m * TARIF_PER_MENIT}</Data></Cell>
+              </Row>
+            `;
+          });
+        }
+        const totalM = Number(emp.telat_menit) || 0;
+        rowsXml += `
+          <Row ss:Height="23">
+            <Cell ss:StyleID="TotalLabel" ss:MergeAcross="2"><Data ss:Type="String">TOTAL POTONGAN</Data></Cell>
+            <Cell ss:StyleID="TotalRight"><Data ss:Type="Number">${totalM}</Data></Cell>
+            <Cell ss:StyleID="TotalCurrency"><Data ss:Type="Number">${totalM * TARIF_PER_MENIT}</Data></Cell>
+          </Row>
+        `;
+        return `
+          <Worksheet ss:Name="${safeSheetName}">
+            <Table>
+              <Column ss:Width="42"/>
+              <Column ss:Width="95"/>
+              <Column ss:Width="210"/>
+              <Column ss:Width="85"/>
+              <Column ss:Width="115"/>
+              ${rowsXml}
+            </Table>
+          </Worksheet>
+        `;
+      }).join("");
+
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+  xmlns:o="urn:schemas-microsoft-com:office:office"
+  xmlns:x="urn:schemas-microsoft-com:office:excel"
+  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Styles>
+    <Style ss:ID="Default" ss:Name="Normal">
+      <Alignment ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Color="#0F172A"/>
+    </Style>
+    <Style ss:ID="TitleStyle">
+      <Font ss:FontName="Calibri" ss:Size="12" ss:Bold="1" ss:Color="#FFFFFF"/>
+      <Interior ss:Color="#1E293B" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="MetaStyle">
+      <Font ss:FontName="Calibri" ss:Size="9" ss:Italic="1" ss:Color="#475569"/>
+      <Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="BoldStyle">
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>
+    </Style>
+    <Style ss:ID="HeaderCenter">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/>
+      <Interior ss:Color="#334155" ss:Pattern="Solid"/>
+      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders>
+    </Style>
+    <Style ss:ID="HeaderLeft">
+      <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/>
+      <Interior ss:Color="#334155" ss:Pattern="Solid"/>
+      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders>
+    </Style>
+    <Style ss:ID="HeaderRight">
+      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/>
+      <Interior ss:Color="#334155" ss:Pattern="Solid"/>
+      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders>
+    </Style>
+    <Style ss:ID="CellCenter">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders>
+    </Style>
+    <Style ss:ID="CellLeft">
+      <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders>
+    </Style>
+    <Style ss:ID="CellBoldLeft">
+      <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>
+      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders>
+    </Style>
+    <Style ss:ID="NumRight">
+      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+      <NumberFormat ss:Format="#,##0&quot; mnt&quot;"/>
+      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders>
+    </Style>
+    <Style ss:ID="CurrencyCell">
+      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+      <NumberFormat ss:Format="&quot;Rp &quot;#,##0"/>
+      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders>
+    </Style>
+    <Style ss:ID="CurrencyBold">
+      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>
+      <NumberFormat ss:Format="&quot;Rp &quot;#,##0"/>
+    </Style>
+    <Style ss:ID="AlertCurrency">
+      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#991B1B"/>
+      <Interior ss:Color="#FEF2F2" ss:Pattern="Solid"/>
+      <NumberFormat ss:Format="&quot;Rp &quot;#,##0"/>
+      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/></Borders>
+    </Style>
+    <Style ss:ID="AlertBadge">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1" ss:Color="#991B1B"/>
+      <Interior ss:Color="#FEF2F2" ss:Pattern="Solid"/>
+      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/></Borders>
+    </Style>
+    <Style ss:ID="OkBadge">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1" ss:Color="#166534"/>
+      <Interior ss:Color="#F0FDF4" ss:Pattern="Solid"/>
+      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BBF7D0"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BBF7D0"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BBF7D0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BBF7D0"/></Borders>
+    </Style>
+    <Style ss:ID="TotalLabel">
+      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>
+      <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>
+      <Borders><Border ss:Position="Bottom" ss:LineStyle="Double" ss:Weight="2" ss:Color="#1E293B"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#1E293B"/></Borders>
+    </Style>
+    <Style ss:ID="TotalCenter">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>
+      <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>
+      <Borders><Border ss:Position="Bottom" ss:LineStyle="Double" ss:Weight="2" ss:Color="#1E293B"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#1E293B"/></Borders>
+    </Style>
+    <Style ss:ID="TotalRight">
+      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>
+      <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>
+      <NumberFormat ss:Format="#,##0&quot; mnt&quot;"/>
+      <Borders><Border ss:Position="Bottom" ss:LineStyle="Double" ss:Weight="2" ss:Color="#1E293B"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#1E293B"/></Borders>
+    </Style>
+    <Style ss:ID="TotalCurrency">
+      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>
+      <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>
+      <NumberFormat ss:Format="&quot;Rp &quot;#,##0"/>
+      <Borders><Border ss:Position="Bottom" ss:LineStyle="Double" ss:Weight="2" ss:Color="#1E293B"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#1E293B"/></Borders>
+    </Style>
+  </Styles>
+  <Worksheet ss:Name="REKAPITULASI">
+    <Table>
+      <Column ss:Width="40"/>
+      <Column ss:Width="45"/>
+      <Column ss:Width="135"/>
+      <Column ss:Width="85"/>
+      <Column ss:Width="75"/>
+      <Column ss:Width="85"/>
+      <Column ss:Width="115"/>
+      <Column ss:Width="85"/>
+      ${rekapRows}
+    </Table>
+  </Worksheet>
+  <Worksheet ss:Name="SLIP INDIVIDU">
+    <Table>
+      <Column ss:Width="42"/>
+      <Column ss:Width="95"/>
+      <Column ss:Width="210"/>
+      <Column ss:Width="85"/>
+      <Column ss:Width="115"/>
+      ${slipRows}
+    </Table>
+  </Worksheet>
+  ${perPersonSheets}
+</Workbook>`;
+    }
+
+    function exportExcelRekapDanSlip() {
+      const xml = buildWorkbookXml();
+      const blob = new Blob([xml], { type: "application/vnd.ms-excel;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "rekap-potongan-dan-slip-individu-desember-2026.xls";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setBannerStatus("ok", "File Excel lengkap (<code>REKAPITULASI</code> + <code>SLIP INDIVIDU</code> + sheet perlembar karyawan) berhasil diunduh.");
+    }
+
+    function cetakSlipPerlembar() {
+      recalculateAllStats();
+      const printWin = window.open("", "_blank", "width=820,height=900");
+      if (!printWin) {
+        alert("Izinkan pop-up browser untuk membuka halaman cetak slip individu perlembar.");
+        return;
+      }
+
+      const cardsHtml = globalData.map((emp, idx) => {
+        const logs = Array.isArray(emp.log) ? emp.log : [];
+        const totalMnt = Number(emp.telat_menit) || 0;
+        const totalDenda = totalMnt * TARIF_PER_MENIT;
+
+        const rowsHtml = logs.length === 0
+          ? `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:12px;">Tidak ada catatan keterlambatan pada periode ini.</td></tr>`
+          : logs.map((lg, i) => {
+              const m = Number(lg.menit) || 0;
+              const shiftTxt = `${lg.shift || "-"}${lg.jam_jadwal_mid ? " (" + lg.jam_jadwal_mid + ")" : lg.jam_jadwal_acuan ? " (" + lg.jam_jadwal_acuan + ")" : ""}${lg.jam ? " • Masuk " + lg.jam : ""}`;
+              return `
+                <tr>
+                  <td>${i + 1}</td>
+                  <td>${xmlEscape(lg.tgl || "-")}</td>
+                  <td>${xmlEscape(shiftTxt)}</td>
+                  <td style="text-align:right;font-weight:600;">+${m} mnt (Rp ${(m * TARIF_PER_MENIT).toLocaleString("id-ID")})</td>
+                </tr>
+              `;
+            }).join("");
+
+        return `
+          <div class="slip-page">
+            <div class="slip-header">
+              <div>
+                <div class="brand">SCOOTER OPERATIONS • SLIP POTONGAN KETERLAMBATAN</div>
+                <div class="sub">Periode: Desember 2026 • Tarif: Rp ${TARIF_PER_MENIT.toLocaleString("id-ID")}/menit</div>
+              </div>
+              <div class="badge">${xmlEscape(emp.divisi)}</div>
+            </div>
+            <div class="info-grid">
+              <div><strong>Nama:</strong> ${xmlEscape(emp.nama)}</div>
+              <div><strong>ID Karyawan:</strong> #${xmlEscape(emp.id || (idx + 1))}</div>
+              <div><strong>Frekuensi Telat:</strong> ${Number(emp.kejadian) || 0}x</div>
+              <div><strong>Total Menit:</strong> ${totalMnt} Menit</div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:40px;">No</th>
+                  <th style="width:110px;">Tanggal</th>
+                  <th>Shift &amp; Keterangan</th>
+                  <th style="width:160px;text-align:right;">Telat &amp; Potongan</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+            <div class="slip-total">
+              <span>TOTAL POTONGAN DENDA</span>
+              <span>Rp ${totalDenda.toLocaleString("id-ID")}</span>
+            </div>
+            <div class="sign-row">
+              <div>Diserahkan / Diketahui,<br><br><strong>${xmlEscape(emp.nama)}</strong></div>
+              <div style="text-align:right;">Admin / Finance,<br><br><strong>Scooter Operations</strong></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="id">
+        <head>
+          <meta charset="UTF-8">
+          <title>Slip Potongan Individu Perlembar — Scooter</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; padding: 16px; background: #f8fafc; }
+            .no-print { margin-bottom: 16px; text-align: right; }
+            .btn-print { background: #0f172a; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+            .slip-page { background: #fff; border: 2px solid #0f172a; border-radius: 10px; padding: 20px; max-width: 680px; margin: 0 auto 24px auto; page-break-after: always; }
+            .slip-page:last-child { page-break-after: auto; }
+            .slip-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px; }
+            .brand { font-weight: 800; font-size: 14px; }
+            .sub { font-size: 11px; color: #475569; margin-top: 2px; }
+            .badge { background: #1e293b; color: #fbbf24; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 6px; }
+            .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 12px; margin-bottom: 12px; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
+            th, td { border: 1px solid #cbd5e1; padding: 7px 8px; }
+            th { background: #f1f5f9; text-align: left; font-size: 11px; }
+            .slip-total { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 8px; }
+            .sign-row { display: flex; justify-content: space-between; margin-top: 22px; font-size: 11px; color: #334155; }
+            @media print {
+              body { background: #fff; padding: 0; }
+              .no-print { display: none; }
+              .slip-page { border: 1.5px solid #0f172a; margin: 0; max-width: 100%; border-radius: 0; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="no-print">
+            <button class="btn-print" onclick="window.print()">Cetak / Simpan PDF Semua Slip Perlembar</button>
+          </div>
+          ${cardsHtml}
+        </body>
+        </html>
+      `);
+      printWin.document.close();
     }
 
   </script>
