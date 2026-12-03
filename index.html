@@ -63,6 +63,7 @@
       <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
         <span class="text-xs font-medium text-slate-500">Tarif Denda</span>
         <div class="mt-2 text-lg sm:text-xl font-extrabold text-indigo-600" id="stat-tarif">Rp 1.000/mnt</div>
+        <div class="text-[10px] text-slate-400 mt-0.5">Max Rp 50.000/hari</div>
       </div>
     </div>
 
@@ -465,13 +466,32 @@
       `).join("");
     }
 
+
+    const MAX_POTONGAN_PER_HARI = 50000;
+
+    function hitungDendaDenganBatasHarian(logs, fallbackMenit = 0) {
+      if (!Array.isArray(logs) || logs.length === 0) {
+        const raw = (Number(fallbackMenit) || 0) * TARIF_PER_MENIT;
+        return Math.min(raw, MAX_POTONGAN_PER_HARI);
+      }
+      const perHari = {};
+      logs.forEach(l => {
+        const tglKey = String(l.tgl || "TANPA-TANGGAL");
+        const pot = (Number(l.menit) || 0) * TARIF_PER_MENIT;
+        perHari[tglKey] = (perHari[tglKey] || 0) + pot;
+      });
+      return Object.values(perHari).reduce((sum, potHari) => sum + Math.min(potHari, MAX_POTONGAN_PER_HARI), 0);
+    }
+
     function recalculateEmployeeStats(emp) {
       const logs = Array.isArray(emp.log) ? emp.log : [];
-      const totalMenit = logs.reduce((sum, l) => sum + (Number(l.menit) || 0), 0);
+      const totalMenit = logs.length > 0
+        ? logs.reduce((sum, l) => sum + (Number(l.menit) || 0), 0)
+        : (Number(emp.telat_menit) || 0);
       emp.log = logs;
-      emp.kejadian = logs.length;
+      emp.kejadian = logs.length > 0 ? logs.length : (Number(emp.kejadian) || 0);
       emp.telat_menit = totalMenit;
-      emp.denda = totalMenit * TARIF_PER_MENIT;
+      emp.denda = hitungDendaDenganBatasHarian(logs, totalMenit);
       return emp;
     }
 
@@ -696,16 +716,12 @@
 
       const emp = globalData.find(e => Number(e.id) === empId);
       if (emp) {
-        emp.telat_menit = (Number(emp.telat_menit) || 0) + menit;
-        emp.kejadian = (Number(emp.kejadian) || 0) + 1;
-        emp.denda = (Number(emp.denda) || 0) + (menit * TARIF_PER_MENIT);
         if (!Array.isArray(emp.log)) emp.log = [];
-
         const logEntry = { tgl, shift, menit };
         if (jamMasuk) logEntry.jam = jamMasuk;
         if (shift === "MID" && jamMid) logEntry.jam_jadwal_mid = jamMid;
-
         emp.log.push(logEntry);
+        recalculateEmployeeStats(emp);
 
         document.getElementById("input-menit").value = "";
         document.getElementById("input-jam-masuk").value = "";
@@ -1449,7 +1465,7 @@
       const cardsHtml = globalData.map((emp, idx) => {
         const logs = Array.isArray(emp.log) ? emp.log : [];
         const totalMnt = Number(emp.telat_menit) || 0;
-        const totalDenda = totalMnt * TARIF_PER_MENIT;
+        const totalDenda = Number(emp.denda) || hitungDendaDenganBatasHarian(logs, totalMnt);
 
         const rowsHtml = logs.length === 0
           ? `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:12px;">Tidak ada catatan keterlambatan pada periode ini.</td></tr>`
@@ -1471,7 +1487,7 @@
             <div class="slip-header">
               <div>
                 <div class="brand">SCOOTER OPERATIONS • SLIP POTONGAN KETERLAMBATAN</div>
-                <div class="sub">Periode: Desember 2026 • Tarif: Rp ${TARIF_PER_MENIT.toLocaleString("id-ID")}/menit</div>
+                <div class="sub">Periode: Desember 2026 • Tarif: Rp ${TARIF_PER_MENIT.toLocaleString("id-ID")}/mnt • Max: Rp ${MAX_POTONGAN_PER_HARI.toLocaleString("id-ID")}/hari</div>
               </div>
               <div class="badge">${xmlEscape(emp.divisi)}</div>
             </div>
