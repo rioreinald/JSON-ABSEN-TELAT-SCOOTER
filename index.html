@@ -69,7 +69,7 @@
         <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md font-mono">ADMIN MODE</span>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
         <div>
           <label class="block mb-1 text-slate-400">Pilih Karyawan</label>
           <select id="input-karyawan" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500"></select>
@@ -80,17 +80,29 @@
         </div>
         <div>
           <label class="block mb-1 text-slate-400">Shift</label>
-          <select id="input-shift" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500">
+          <select id="input-shift" onchange="handleShiftChange()" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500">
             <option value="PAGI">PAGI (07:30)</option>
             <option value="SORE">SORE (15:30)</option>
-            <option value="MID">MID</option>
+            <option value="MID">MID (Custom Jam)</option>
           </select>
         </div>
-        <div>
+        <div id="mid-time-wrapper" class="hidden">
+          <label class="block mb-1 text-amber-300 font-semibold">Jam Jadwal MID</label>
+          <input type="time" id="input-jam-mid" value="11:00" onchange="hitungOtomatisDariJam()" class="w-full bg-slate-800 border border-amber-500/70 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-400">
+        </div>
+        <div id="jam-masuk-wrapper">
+          <label class="block mb-1 text-slate-400">Jam Masuk (Opsional)</label>
+          <input type="time" id="input-jam-masuk" onchange="hitungOtomatisDariJam()" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500">
+        </div>
+        <div id="menit-wrapper">
           <label class="block mb-1 text-slate-400">Menit Telat</label>
           <input type="number" id="input-menit" min="1" placeholder="Misal: 10" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500">
         </div>
       </div>
+
+      <p id="auto-calc-hint" class="hidden text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
+        <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Untuk shift <strong>MID</strong>, atur <strong>Jam Jadwal MID</strong> sesuai shift hari itu. Jika <strong>Jam Masuk</strong> diisi lewat dari jam jadwal MID, selisih menit telat akan dihitung otomatis (atau isi manual di kolom <strong>Menit Telat</strong>).
+      </p>
 
       <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800 justify-between items-center">
         <button onclick="tambahKeterlambatan()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-xs px-4 py-2.5 rounded-lg flex items-center gap-1.5 transition">
@@ -171,13 +183,13 @@
       { id: 1, nama: "ALVIN", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
       { id: 2, nama: "SEM", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
       { id: 3, nama: "VICKY", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 4, nama: "RITO", divisi: "BAR", telat_menit: 11, kejadian: 1, denda: 11000, log: [{ tgl: "2026-12-03", shift: "SORE", menit: 11, jam: "15:41" }] },
+      { id: 4, nama: "RITO", divisi: "BAR", telat_menit: 11, kejadian: 1, denda: 11000, log: [{ tgl: "2026-12-03", shift: "SORE", menit: 11, jam: "15:41", jam_masuk_acuan: "15:30" }] },
       { id: 5, nama: "KIBO", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 6, nama: "AJI", divisi: "BAR", telat_menit: 5, kejadian: 1, denda: 5000, log: [{ tgl: "2026-12-03", shift: "PAGI", menit: 5, jam: "07:35" }] },
+      { id: 6, nama: "AJI", divisi: "BAR", telat_menit: 5, kejadian: 1, denda: 5000, log: [{ tgl: "2026-12-03", shift: "PAGI", menit: 5, jam: "07:35", jam_masuk_acuan: "07:30" }] },
       { id: 7, nama: "MEGA", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
       { id: 8, nama: "FEBY", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
       { id: 9, nama: "ZAN", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 10, nama: "GILANG", divisi: "BAR", telat_menit: 12, kejadian: 1, denda: 12000, log: [{ tgl: "2026-12-03", shift: "SORE", menit: 12, jam: "15:42" }] },
+      { id: 10, nama: "GILANG", divisi: "BAR", telat_menit: 12, kejadian: 1, denda: 12000, log: [{ tgl: "2026-12-03", shift: "SORE", menit: 12, jam: "15:42", jam_masuk_acuan: "15:30" }] },
       { id: 11, nama: "REHAN", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
       { id: 12, nama: "NISA", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
       { id: 13, nama: "YUNI", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
@@ -190,6 +202,47 @@
     ];
 
     let isAdmin = false;
+
+    function parseMinutes(timeStr) {
+      if (!timeStr || !timeStr.includes(":")) return null;
+      const [h, m] = timeStr.split(":").map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function getShiftReferenceTime(shift) {
+      if (shift === "PAGI") return "07:30";
+      if (shift === "SORE") return "15:30";
+      if (shift === "MID") return document.getElementById("input-jam-mid").value || "11:00";
+      return null;
+    }
+
+    function handleShiftChange() {
+      const shift = document.getElementById("input-shift").value;
+      const midWrapper = document.getElementById("mid-time-wrapper");
+      const hint = document.getElementById("auto-calc-hint");
+      if (shift === "MID") {
+        midWrapper.classList.remove("hidden");
+        hint.classList.remove("hidden");
+      } else {
+        midWrapper.classList.add("hidden");
+        hint.classList.add("hidden");
+      }
+      hitungOtomatisDariJam();
+    }
+
+    function hitungOtomatisDariJam() {
+      const shift = document.getElementById("input-shift").value;
+      const refTime = getShiftReferenceTime(shift);
+      const jamMasuk = document.getElementById("input-jam-masuk").value;
+      const refMin = parseMinutes(refTime);
+      const masukMin = parseMinutes(jamMasuk);
+
+      if (refMin !== null && masukMin !== null) {
+        const diff = masukMin - refMin;
+        document.getElementById("input-menit").value = diff > 0 ? diff : 0;
+      }
+    }
 
     async function loadDataFromGithub() {
       try {
@@ -243,7 +296,7 @@
         <tr class="hover:bg-slate-50 transition">
           <td class="p-3.5 font-bold text-slate-800">${item.nama}</td>
           <td class="p-3.5">
-            <span class="px-2 py-0.5 text-[10px] rounded font-semibold ${item.divisi === 'BAR' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">
+            <span class="px-2 py-0.5 text-[10px] rounded font-semibold ${item.divisi === 'BAR' ? 'bg-amber-100 text-amber-800' : item.divisi === 'KITCHEN' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'}">
               ${item.divisi}
             </span>
           </td>
@@ -278,10 +331,12 @@
       const empId = parseInt(document.getElementById('input-karyawan').value);
       const tgl = document.getElementById('input-tanggal').value;
       const shift = document.getElementById('input-shift').value;
+      const jamMasuk = document.getElementById('input-jam-masuk').value;
+      const jamMid = shift === "MID" ? (document.getElementById('input-jam-mid').value || "11:00") : null;
       const menit = parseInt(document.getElementById('input-menit').value);
 
       if (!menit || menit <= 0) {
-        alert("Masukkan menit keterlambatan yang valid.");
+        alert("Masukkan menit keterlambatan yang valid (lebih dari 0).");
         return;
       }
 
@@ -291,11 +346,17 @@
         emp.kejadian += 1;
         emp.denda += (menit * 1000);
         if (!emp.log) emp.log = [];
-        emp.log.push({ tgl, shift, menit });
+
+        const logEntry = { tgl, shift, menit };
+        if (jamMasuk) logEntry.jam = jamMasuk;
+        if (shift === "MID" && jamMid) logEntry.jam_jadwal_mid = jamMid;
+
+        emp.log.push(logEntry);
 
         document.getElementById('input-menit').value = '';
+        document.getElementById('input-jam-masuk').value = '';
         renderTable();
-        alert(`Berhasil menambahkan ${menit} menit telat untuk ${emp.nama}. Jangan lupa klik 'Download data.json Baru'!`);
+        alert(`Berhasil menambahkan ${menit} menit telat untuk ${emp.nama}${shift === 'MID' ? ' (MID ' + jamMid + ')' : ''}. Jangan lupa klik 'Download data.json Baru'!`);
       }
     }
 
@@ -343,8 +404,8 @@
         content.innerHTML = item.log.map(l => `
           <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center text-xs">
             <div>
-              <div class="font-bold text-slate-800">${l.tgl} (${l.shift})</div>
-              <div class="text-[10px] text-slate-500">${l.jam ? 'Jam: ' + l.jam : 'Shift Regular'}</div>
+              <div class="font-bold text-slate-800">${l.tgl} (${l.shift}${l.jam_jadwal_mid ? ' ' + l.jam_jadwal_mid : ''})</div>
+              <div class="text-[10px] text-slate-500">${l.jam ? 'Jam Masuk: ' + l.jam : 'Shift Regular'}${l.jam_jadwal_mid ? ' • Jadwal MID: ' + l.jam_jadwal_mid : ''}</div>
             </div>
             <div class="text-right">
               <span class="font-bold text-rose-600">+${l.menit} Menit</span>

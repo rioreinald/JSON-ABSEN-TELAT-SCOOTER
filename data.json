@@ -38,7 +38,8 @@
         "tgl": "2026-12-03",
         "shift": "SORE",
         "menit": 11,
-        "jam": "15:41"
+        "jam": "15:41",
+        "jam_masuk_acuan": "15:30"
       }
     ]
   },
@@ -63,7 +64,8 @@
         "tgl": "2026-12-03",
         "shift": "PAGI",
         "menit": 5,
-        "jam": "07:35"
+        "jam": "07:35",
+        "jam_masuk_acuan": "07:30"
       }
     ]
   },
@@ -106,7 +108,8 @@
         "tgl": "2026-12-03",
         "shift": "SORE",
         "menit": 12,
-        "jam": "15:42"
+        "jam": "15:42",
+        "jam_masuk_acuan": "15:30"
       }
     ]
   },
