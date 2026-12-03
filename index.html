@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rekap Keterlambatan Scooter — Desember 2026</title>
+  <title>Scooter — Rekap Keterlambatan & Denda (Desember 2026)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body class="bg-slate-100 min-h-screen text-slate-800 font-sans pb-14">
 
-  <!-- Header (Khusus Lihat Data) -->
+  <!-- Header -->
   <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
     <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
       <div class="flex items-center space-x-3">
@@ -22,20 +22,26 @@
         </div>
       </div>
 
-      <button onclick="loadDataFromJson()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3.5 py-2 rounded-lg text-slate-200 border border-slate-700 flex items-center gap-1.5 transition" title="Muat ulang data terbaru">
-        <i class="fa-solid fa-rotate"></i>
-        <span>Muat Ulang</span>
-      </button>
+      <div class="flex items-center gap-2">
+        <button onclick="loadDataFromJson()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg text-slate-200 border border-slate-700 flex items-center gap-1.5 transition" title="Ambil ulang data.json terbaru">
+          <i class="fa-solid fa-rotate"></i>
+          <span class="hidden sm:inline">Muat Ulang JSON</span>
+        </button>
+        <button onclick="toggleAdminPanel()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-xs px-3 py-2 rounded-lg flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-user-gear"></i>
+          <span id="admin-btn-text">Mode Admin</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
 
-    <!-- Status Banner -->
+    <!-- Status Banner JSON -->
     <div id="status-banner" class="bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-xl text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm">
       <div class="flex items-center gap-2">
         <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
-        <span id="status-text">Memuat rekap terbaru...</span>
+        <span id="status-text">Membaca sumber data dari <code>data.json</code>...</span>
       </div>
       <span id="status-time" class="text-[11px] text-slate-400 font-mono"></span>
     </div>
@@ -60,21 +66,111 @@
       </div>
     </div>
 
-    <!-- Sorotan: 3 Teratas Sering Telat -->
-    <section class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs">
-            <i class="fa-solid fa-fire"></i>
-          </span>
-          <div>
-            <h2 class="text-xs sm:text-sm font-bold text-slate-800">Sorotan — 5 Teratas Sering Telat</h2>
-            <p class="text-[11px] text-slate-500">Diurutkan berdasarkan frekuensi kejadian telat, lalu total menit telat</p>
-          </div>
-        </div>
-        <span class="text-[10px] font-semibold uppercase tracking-wider bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Top 5</span>
+    <!-- PANEL ADMIN -->
+    <section id="admin-panel" class="hidden bg-slate-900 text-white p-5 rounded-2xl shadow-xl border border-slate-800 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <h2 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square"></i> Panel Admin — Input Telat & Kelola <code>data.json</code>
+        </h2>
+        <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-md font-mono">ADMIN MODE</span>
       </div>
-      <div id="top-late-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+      <!-- Form Input Telat -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+        <div>
+          <label class="block mb-1 text-slate-400">Pilih Karyawan</label>
+          <select id="input-karyawan" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500"></select>
+        </div>
+        <div>
+          <label class="block mb-1 text-slate-400">Tanggal</label>
+          <input type="date" id="input-tanggal" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500" value="2026-12-04">
+        </div>
+        <div>
+          <label class="block mb-1 text-slate-400">Shift</label>
+          <select id="input-shift" onchange="handleShiftChange()" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500">
+            <option value="PAGI">PAGI (07:30)</option>
+            <option value="SORE">SORE (15:30)</option>
+            <option value="MID">MID (Custom Jam)</option>
+          </select>
+        </div>
+        <div id="mid-time-wrapper" class="hidden">
+          <label class="block mb-1 text-amber-300 font-semibold">Jam Jadwal MID</label>
+          <input type="time" id="input-jam-mid" value="11:00" onchange="hitungOtomatisDariJam()" class="w-full bg-slate-800 border border-amber-500/70 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-400">
+        </div>
+        <div>
+          <label class="block mb-1 text-slate-400">Jam Masuk (Opsional)</label>
+          <input type="time" id="input-jam-masuk" onchange="hitungOtomatisDariJam()" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500">
+        </div>
+        <div>
+          <label class="block mb-1 text-slate-400">Menit Telat</label>
+          <input type="number" id="input-menit" min="1" placeholder="Misal: 10" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500">
+        </div>
+      </div>
+
+      <p id="auto-calc-hint" class="hidden text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
+        <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Untuk shift <strong>MID</strong>, atur <strong>Jam Jadwal MID</strong> sesuai jadwal shift hari tersebut. Jika <strong>Jam Masuk</strong> diisi lewat dari jam jadwal MID, selisih menit dihitung otomatis (atau tulis langsung di kolom <strong>Menit Telat</strong>).
+      </p>
+
+      <!-- Tombol Aksi Admin -->
+      <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800 justify-between items-center">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="tambahKeterlambatan()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-xs px-4 py-2.5 rounded-lg flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-plus"></i> Tambah Data Telat
+          </button>
+          <button onclick="toggleJsonEditor()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-code"></i> <span id="json-editor-btn-text">Buka/Tempel JSON</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="downloadJsonFile()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-lg flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-download"></i> Download data.json Baru
+          </button>
+          <button onclick="copyWaRecap()" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition">
+            <i class="fa-brands fa-whatsapp"></i> Salin Rekap WA
+          </button>
+        </div>
+      </div>
+
+      <!-- Kelola & Hapus Log Salah per Karyawan -->
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-bold text-rose-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-trash-can"></i> Hapus Data Log Yang Salah & Buat Ulang
+            </h3>
+            <p class="text-[11px] text-slate-400">Jika salah input tanggal, shift, atau menit, hapus baris log yang salah lalu buat ulang di form di atas.</p>
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+            <input type="checkbox" id="admin-only-telat" checked onchange="renderAdminLogList()" class="rounded">
+            <span>Hanya tampilkan yang punya log</span>
+          </label>
+        </div>
+        <div id="admin-log-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Area Tempel / Ganti JSON Langsung -->
+      <div id="json-editor-box" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-bold text-emerald-400">Ganti / Tempel Isi JSON Langsung</h3>
+            <p class="text-[11px] text-slate-400">Cocok jika Anda ingin menempelkan JSON baru lalu mengunduh atau memeriksa hasilnya.</p>
+          </div>
+          <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] px-3 py-1.5 rounded-lg cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-file-arrow-up"></i> Pilih File .json
+            <input type="file" id="upload-json-input" accept=".json,application/json" onchange="handleJsonFileUpload(event)" class="hidden">
+          </label>
+        </div>
+        <textarea id="json-textarea" rows="8" spellcheck="false" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-[11px] font-mono text-emerald-200 focus:outline-none focus:border-emerald-500"></textarea>
+        <div class="flex flex-wrap gap-2 justify-end">
+          <button onclick="formatJsonTextarea()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3 py-2 rounded-lg transition">
+            Rapikan Format
+          </button>
+          <button onclick="applyJsonTextarea()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2 rounded-lg transition">
+            Terapkan JSON ke Tabel
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- Controls: Search & Filter -->
@@ -137,7 +233,6 @@
 
   <script>
     const TARIF_PER_MENIT = 1000;
-    const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
     let globalData = [
       { id: 1, nama: "ALVIN", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
@@ -161,29 +256,7 @@
       { id: 19, nama: "SISI", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] }
     ];
 
-    function getDayNameFromDate(dateStr, explicitDay) {
-      if (explicitDay && String(explicitDay).trim() !== "") {
-        return String(explicitDay).trim();
-      }
-      if (!dateStr || typeof dateStr !== "string") return "";
-      const match = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (!match) return "";
-      const year = Number(match[1]);
-      const month = Number(match[2]) - 1;
-      const day = Number(match[3]);
-      const dt = new Date(Date.UTC(year, month, day));
-      if (Number.isNaN(dt.getTime())) return "";
-      return NAMA_HARI[dt.getUTCDay()] || "";
-    }
-
-    function formatTanggalDenganHari(logEntry) {
-      const tgl = logEntry?.tgl ? String(logEntry.tgl).trim() : "";
-      const hari = getDayNameFromDate(tgl, logEntry?.hari);
-      if (hari && tgl) return `${hari}, ${tgl}`;
-      if (hari) return hari;
-      if (tgl) return tgl;
-      return "-";
-    }
+    let isAdmin = false;
 
     function normalizeRecord(item, index) {
       const logs = Array.isArray(item.log) ? item.log : [];
@@ -214,10 +287,17 @@
       const time = document.getElementById("status-time");
 
       dot.className = "w-2.5 h-2.5 rounded-full inline-block " + (
-        mode === "ok" ? "bg-emerald-500" : "bg-amber-500"
+        mode === "ok" ? "bg-emerald-500" : mode === "warn" ? "bg-amber-500" : "bg-rose-500"
       );
       text.innerHTML = message;
-      time.innerText = "Update cek: " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      time.innerText = "Cek: " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function syncTextareaWithData() {
+      const ta = document.getElementById("json-textarea");
+      if (ta) {
+        ta.value = JSON.stringify(globalData, null, 2);
+      }
     }
 
     async function loadDataFromJson() {
@@ -225,58 +305,62 @@
         const response = await fetch("data.json?v=" + Date.now(), { cache: "no-store" });
         if (!response.ok) throw new Error("HTTP " + response.status);
         const parsed = await response.json();
-        if (!Array.isArray(parsed)) throw new Error("Format JSON tidak sesuai");
+        if (!Array.isArray(parsed)) throw new Error("Format JSON harus berupa array [...]");
 
         globalData = parsed.map(normalizeRecord);
-        setBannerStatus("ok", "Rekap tersinkron dari data terbaru.");
+        setBannerStatus("ok", "Data aktif dimuat dari <code>data.json</code> (sumber data utama).");
       } catch (err) {
-        setBannerStatus("warn", "Menampilkan data bawaan awal.");
+        setBannerStatus("warn", "Menampilkan data bawaan/lokal (<code>data.json</code> belum ditemukan atau sedang dibuka offline).");
       }
-      renderTopLate();
+      populateDropdowns();
+      syncTextareaWithData();
       renderTable();
     }
 
-    function renderTopLate() {
-      const container = document.getElementById("top-late-list");
-      const ranked = [...globalData]
-        .filter(item => (Number(item.kejadian) || 0) > 0 || (Number(item.telat_menit) || 0) > 0)
-        .sort((a, b) => {
-          const kejDiff = (Number(b.kejadian) || 0) - (Number(a.kejadian) || 0);
-          if (kejDiff !== 0) return kejDiff;
-          const mntDiff = (Number(b.telat_menit) || 0) - (Number(a.telat_menit) || 0);
-          if (mntDiff !== 0) return mntDiff;
-          return String(a.nama).localeCompare(String(b.nama));
-        })
-        .slice(0, 5);
+    function parseMinutes(timeStr) {
+      if (!timeStr || !timeStr.includes(":")) return null;
+      const [h, m] = timeStr.split(":").map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h * 60 + m;
+    }
 
-      if (ranked.length === 0) {
-        container.innerHTML = `<div class="col-span-full text-xs text-slate-400 bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">Belum ada karyawan yang tercatat terlambat.</div>`;
-        return;
+    function getShiftReferenceTime(shift) {
+      if (shift === "PAGI") return "07:30";
+      if (shift === "SORE") return "15:30";
+      if (shift === "MID") return document.getElementById("input-jam-mid").value || "11:00";
+      return null;
+    }
+
+    function handleShiftChange() {
+      const shift = document.getElementById("input-shift").value;
+      const midWrapper = document.getElementById("mid-time-wrapper");
+      const hint = document.getElementById("auto-calc-hint");
+      if (shift === "MID") {
+        midWrapper.classList.remove("hidden");
+        hint.classList.remove("hidden");
+      } else {
+        midWrapper.classList.add("hidden");
+        hint.classList.add("hidden");
       }
+      hitungOtomatisDariJam();
+    }
 
-      const badges = [
-        "bg-amber-500 text-slate-950",
-        "bg-slate-300 text-slate-900",
-        "bg-orange-200 text-orange-950",
-        "bg-indigo-100 text-indigo-900",
-        "bg-teal-100 text-teal-900"
-      ];
+    function hitungOtomatisDariJam() {
+      const shift = document.getElementById("input-shift").value;
+      const refTime = getShiftReferenceTime(shift);
+      const jamMasuk = document.getElementById("input-jam-masuk").value;
+      const refMin = parseMinutes(refTime);
+      const masukMin = parseMinutes(jamMasuk);
 
-      container.innerHTML = ranked.map((item, idx) => `
-        <button type="button" onclick="showDetail(${item.id})" class="text-left bg-slate-50 hover:bg-amber-50/60 border border-slate-200 hover:border-amber-300 rounded-xl p-3.5 transition flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-6 h-6 rounded-full font-extrabold text-xs flex items-center justify-center shrink-0 ${badges[idx] || "bg-slate-200 text-slate-800"}">#${idx + 1}</span>
-            <div class="min-w-0">
-              <div class="font-bold text-xs sm:text-sm text-slate-800 truncate">${item.nama}</div>
-              <div class="text-[10px] text-slate-500">${item.divisi} • ${item.telat_menit} mnt</div>
-            </div>
-          </div>
-          <div class="text-right shrink-0">
-            <div class="text-xs font-extrabold text-rose-600">${item.kejadian}x telat</div>
-            <div class="text-[10px] font-semibold text-slate-600">Rp ${Number(item.denda || 0).toLocaleString("id-ID")}</div>
-          </div>
-        </button>
-      `).join("");
+      if (refMin !== null && masukMin !== null) {
+        const diff = masukMin - refMin;
+        document.getElementById("input-menit").value = diff > 0 ? diff : 0;
+      }
+    }
+
+    function populateDropdowns() {
+      const select = document.getElementById("input-karyawan");
+      select.innerHTML = globalData.map(e => `<option value="${e.id}">${e.nama} (${e.divisi})</option>`).join("");
     }
 
     function renderTable() {
@@ -330,6 +414,311 @@
       `).join("");
     }
 
+    function recalculateEmployeeStats(emp) {
+      const logs = Array.isArray(emp.log) ? emp.log : [];
+      const totalMenit = logs.reduce((sum, l) => sum + (Number(l.menit) || 0), 0);
+      emp.log = logs;
+      emp.kejadian = logs.length;
+      emp.telat_menit = totalMenit;
+      emp.denda = totalMenit * TARIF_PER_MENIT;
+      return emp;
+    }
+
+    function recalculateAllStats() {
+      globalData = globalData.map((item, idx) => {
+        const normalized = normalizeRecord(item, idx);
+        return recalculateEmployeeStats(normalized);
+      });
+    }
+
+    function renderAdminLogList() {
+      const container = document.getElementById("admin-log-list");
+      if (!container) return;
+      const onlyWithLog = Boolean(document.getElementById("admin-only-telat")?.checked);
+
+      const list = globalData.filter(emp => !onlyWithLog || (Array.isArray(emp.log) && emp.log.length > 0));
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 bg-slate-900 border border-slate-800 rounded-lg p-3 text-center">Belum ada data log keterlambatan yang tercatat.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(emp => {
+        const logs = Array.isArray(emp.log) ? emp.log : [];
+        const logRows = logs.length === 0
+          ? `<div class="text-[11px] text-slate-500 italic px-2 py-1">Tidak ada log telat.</div>`
+          : logs.map((l, idx) => `
+              <div class="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <span class="font-semibold text-slate-100">#${idx + 1} • ${l.tgl || "-"}</span>
+                  <span class="text-amber-300 font-semibold ml-1.5">${l.shift || "-"}${l.jam_jadwal_mid ? " " + l.jam_jadwal_mid : ""}</span>
+                  <span class="text-slate-400 text-[11px] ml-1.5">${l.jam ? "(Jam masuk: " + l.jam + ")" : ""}</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <span class="font-bold text-rose-400">+${Number(l.menit) || 0} mnt (Rp ${((Number(l.menit) || 0) * TARIF_PER_MENIT).toLocaleString("id-ID")})</span>
+                  <button type="button" onclick="hapusLogItem(${emp.id}, ${idx}, false)" class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 transition">
+                    <i class="fa-solid fa-trash-can"></i> Hapus
+                  </button>
+                </div>
+              </div>
+            `).join("");
+
+        return `
+          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs">
+                <span class="font-bold text-white">${emp.nama}</span>
+                <span class="text-[10px] text-slate-400 ml-1.5">${emp.divisi} • ${emp.kejadian}x telat • ${emp.telat_menit} mnt • Rp ${Number(emp.denda || 0).toLocaleString("id-ID")}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="prepareRecreateLog(${emp.id})" class="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/40 px-2.5 py-1 rounded-md text-[11px] font-semibold transition">
+                  <i class="fa-solid fa-plus"></i> Buat Baru
+                </button>
+                ${logs.length > 0 ? `
+                  <button type="button" onclick="hapusSemuaLogKaryawan(${emp.id}, false)" class="text-[11px] text-rose-400 hover:text-rose-300 underline">
+                    Hapus semua
+                  </button>
+                ` : ""}
+              </div>
+            </div>
+            <div class="space-y-1.5">${logRows}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function prepareRecreateLog(empId) {
+      if (!isAdmin) {
+        toggleAdminPanel();
+      }
+      const select = document.getElementById("input-karyawan");
+      if (select) {
+        select.value = String(empId);
+      }
+      closeModal();
+      document.getElementById("admin-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("input-menit")?.focus();
+    }
+
+    function hapusLogItem(empId, logIndex, refreshModal = false) {
+      const emp = globalData.find(e => Number(e.id) === Number(empId));
+      if (!emp || !Array.isArray(emp.log)) return;
+      if (logIndex < 0 || logIndex >= emp.log.length) return;
+
+      const targetLog = emp.log[logIndex];
+      const info = `${targetLog.tgl || "-"} (${targetLog.shift || "-"}, +${targetLog.menit || 0} mnt)`;
+      if (!window.confirm(`Hapus log salah milik ${emp.nama} pada ${info}? Setelah dihapus Anda bisa membuat ulang data yang benar.`)) {
+        return;
+      }
+
+      emp.log.splice(logIndex, 1);
+      recalculateEmployeeStats(emp);
+      syncTextareaWithData();
+      renderTable();
+      renderAdminLogList();
+      if (refreshModal) {
+        showDetail(emp.id);
+      }
+      setBannerStatus("warn", `Log <code>${info}</code> milik ${emp.nama} dihapus. Silakan input ulang data yang benar lalu klik <strong>Download data.json Baru</strong>.`);
+    }
+
+    function hapusSemuaLogKaryawan(empId, refreshModal = false) {
+      const emp = globalData.find(e => Number(e.id) === Number(empId));
+      if (!emp || !Array.isArray(emp.log) || emp.log.length === 0) return;
+
+      if (!window.confirm(`Hapus semua (${emp.log.length}) catatan log milik ${emp.nama} agar bisa dibuat ulang?`)) {
+        return;
+      }
+
+      emp.log = [];
+      recalculateEmployeeStats(emp);
+      syncTextareaWithData();
+      renderTable();
+      renderAdminLogList();
+      if (refreshModal) {
+        showDetail(emp.id);
+      }
+      setBannerStatus("warn", `Semua log milik ${emp.nama} dihapus. Klik <strong>Download data.json Baru</strong> setelah selesai membuat ulang.`);
+    }
+
+    function toggleAdminPanel() {
+      isAdmin = !isAdmin;
+      const panel = document.getElementById("admin-panel");
+      const btnText = document.getElementById("admin-btn-text");
+      if (isAdmin) {
+        panel.classList.remove("hidden");
+        btnText.innerText = "Tutup Admin";
+        recalculateAllStats();
+        syncTextareaWithData();
+        renderAdminLogList();
+      } else {
+        panel.classList.add("hidden");
+        btnText.innerText = "Mode Admin";
+      }
+    }
+
+    function toggleJsonEditor() {
+      const box = document.getElementById("json-editor-box");
+      const btnText = document.getElementById("json-editor-btn-text");
+      const isHidden = box.classList.contains("hidden");
+      if (isHidden) {
+        syncTextareaWithData();
+        box.classList.remove("hidden");
+        btnText.innerText = "Tutup Editor JSON";
+      } else {
+        box.classList.add("hidden");
+        btnText.innerText = "Buka/Tempel JSON";
+      }
+    }
+
+    function formatJsonTextarea() {
+      const ta = document.getElementById("json-textarea");
+      try {
+        const parsed = JSON.parse(ta.value);
+        ta.value = JSON.stringify(parsed, null, 2);
+        setBannerStatus("ok", "Format JSON rapi dan valid.");
+      } catch (err) {
+        alert("Format JSON belum valid: " + err.message);
+      }
+    }
+
+    function applyJsonTextarea() {
+      const ta = document.getElementById("json-textarea");
+      try {
+        const parsed = JSON.parse(ta.value);
+        if (!Array.isArray(parsed)) {
+          alert("JSON harus diawali dan diakhiri tanda kurung siku [ ... ].");
+          return;
+        }
+        globalData = parsed.map(normalizeRecord);
+        populateDropdowns();
+        recalculateEmployeeStats(emp);
+        syncTextareaWithData();
+        renderTable();
+        renderAdminLogList();
+        setBannerStatus("warn", "Perubahan JSON diterapkan di sesi ini. Klik <strong>Download data.json Baru</strong> lalu ganti file <code>data.json</code> di GitHub.");
+      } catch (err) {
+        alert("Gagal membaca JSON: " + err.message);
+      }
+    }
+
+    function handleJsonFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(String(e.target?.result || ""));
+          if (!Array.isArray(parsed)) {
+            alert("File JSON harus berisi array data karyawan [ ... ].");
+            return;
+          }
+          globalData = parsed.map(normalizeRecord);
+          recalculateAllStats();
+          populateDropdowns();
+          syncTextareaWithData();
+          renderTable();
+          renderAdminLogList();
+          setBannerStatus("warn", `File <code>${file.name}</code> dimuat ke tampilan. Klik <strong>Download data.json Baru</strong> untuk menyimpannya sebelum upload ke GitHub.`);
+        } catch (err) {
+          alert("File JSON tidak valid: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function tambahKeterlambatan() {
+      const empId = parseInt(document.getElementById("input-karyawan").value, 10);
+      const tgl = document.getElementById("input-tanggal").value;
+      const shift = document.getElementById("input-shift").value;
+      const jamMasuk = document.getElementById("input-jam-masuk").value;
+      const jamMid = shift === "MID" ? (document.getElementById("input-jam-mid").value || "11:00") : null;
+      const menit = parseInt(document.getElementById("input-menit").value, 10);
+
+      if (!menit || menit <= 0) {
+        alert("Masukkan menit keterlambatan yang valid (lebih dari 0).");
+        return;
+      }
+
+      const emp = globalData.find(e => Number(e.id) === empId);
+      if (emp) {
+        emp.telat_menit = (Number(emp.telat_menit) || 0) + menit;
+        emp.kejadian = (Number(emp.kejadian) || 0) + 1;
+        emp.denda = (Number(emp.denda) || 0) + (menit * TARIF_PER_MENIT);
+        if (!Array.isArray(emp.log)) emp.log = [];
+
+        const logEntry = { tgl, shift, menit };
+        if (jamMasuk) logEntry.jam = jamMasuk;
+        if (shift === "MID" && jamMid) logEntry.jam_jadwal_mid = jamMid;
+
+        emp.log.push(logEntry);
+
+        document.getElementById("input-menit").value = "";
+        document.getElementById("input-jam-masuk").value = "";
+        syncTextareaWithData();
+        renderTable();
+        setBannerStatus("warn", `Data ${emp.nama} (+${menit} menit) ditambahkan. Klik <strong>Download data.json Baru</strong> lalu unggah ke GitHub.`);
+        alert(`Berhasil menambahkan ${menit} menit telat untuk ${emp.nama}${shift === "MID" ? " (MID " + jamMid + ")" : ""}. Klik 'Download data.json Baru' lalu ganti data.json di GitHub.`);
+      }
+    }
+
+    function downloadJsonFile() {
+      recalculateAllStats();
+      const formattedJson = JSON.stringify(globalData, null, 2);
+      const blob = new Blob([formattedJson], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "data.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function copyWaRecap() {
+      const totalDenda = globalData.reduce((acc, curr) => acc + (Number(curr.denda) || 0), 0);
+      let text = `📢 *REKAP KETERLAMBATAN SCOOTER (DESEMBER 2026)*
+`;
+      text += `-------------------------------------------
+`;
+      const telatList = globalData.filter(e => (Number(e.telat_menit) || 0) > 0);
+      if (telatList.length === 0) {
+        text += `Belum ada keterlambatan tercatat.
+`;
+      } else {
+        telatList.forEach(e => {
+          text += `• *${e.nama}* (${e.divisi}): ${e.telat_menit} mnt (${e.kejadian}x) -> Denda Rp ${Number(e.denda || 0).toLocaleString("id-ID")}
+`;
+        });
+      }
+      text += `-------------------------------------------
+`;
+      text += `💰 *TOTAL DENDA TERKUMPUL: Rp ${totalDenda.toLocaleString("id-ID")}*
+`;
+      text += `📌 *Cek rincian lengkap:* ${window.location.href}`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert("Teks rekap WhatsApp berhasil disalin! Silakan tempel di grup WhatsApp.");
+        }).catch(() => {
+          fallbackCopyText(text);
+        });
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const helper = document.createElement("textarea");
+      helper.value = text;
+      document.body.appendChild(helper);
+      helper.select();
+      document.execCommand("copy");
+      helper.remove();
+      alert("Teks rekap WhatsApp berhasil disalin! Silakan tempel di grup WhatsApp.");
+    }
+
     function showDetail(id) {
       const item = globalData.find(e => Number(e.id) === Number(id));
       if (!item) return;
@@ -339,24 +728,41 @@
 
       const content = document.getElementById("modal-content");
       if (!item.log || item.log.length === 0) {
-        content.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada catatan keterlambatan untuk ${item.nama}.</p>`;
+        content.innerHTML = `
+          <div class="text-center py-4 space-y-2">
+            <p class="text-xs text-slate-400">Belum ada catatan keterlambatan untuk ${item.nama}.</p>
+            ${isAdmin ? `<button type="button" onclick="prepareRecreateLog(${item.id})" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-[11px] px-3 py-1.5 rounded-lg inline-flex items-center gap-1 transition"><i class="fa-solid fa-plus"></i> Buat Log Baru</button>` : ""}
+          </div>
+        `;
       } else {
-        content.innerHTML = item.log.map(l => {
-          const labelHariTanggal = formatTanggalDenganHari(l);
-          const shiftLabel = `${l.shift || "-"}${l.jam_jadwal_mid ? " " + l.jam_jadwal_mid : ""}`;
-          return `
-            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center text-xs">
-              <div>
-                <div class="font-bold text-slate-800">${labelHariTanggal} • ${shiftLabel}</div>
-                <div class="text-[10px] text-slate-500">${l.jam ? "Jam Masuk: " + l.jam : "Shift Regular"}${l.jam_jadwal_mid ? " • Jadwal MID: " + l.jam_jadwal_mid : ""}</div>
-              </div>
+        content.innerHTML = item.log.map((l, idx) => `
+          <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center gap-2 text-xs">
+            <div>
+              <div class="font-bold text-slate-800">#${idx + 1} • ${l.tgl || "-"} (${l.shift || "-"}${l.jam_jadwal_mid ? " " + l.jam_jadwal_mid : ""})</div>
+              <div class="text-[10px] text-slate-500">${l.jam ? "Jam Masuk: " + l.jam : "Shift Regular"}${l.jam_jadwal_mid ? " • Jadwal MID: " + l.jam_jadwal_mid : ""}</div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
               <div class="text-right">
                 <span class="font-bold text-rose-600">+${l.menit} Menit</span>
                 <div class="text-[10px] text-slate-400">Rp ${((Number(l.menit) || 0) * TARIF_PER_MENIT).toLocaleString("id-ID")}</div>
               </div>
+              ${isAdmin ? `
+                <button type="button" onclick="hapusLogItem(${item.id}, ${idx}, true)" class="bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 px-2 py-1.5 rounded-lg text-[10px] font-bold transition" title="Hapus log yang salah">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              ` : ""}
             </div>
-          `;
-        }).join("");
+          </div>
+        `).join("") + (isAdmin ? `
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button type="button" onclick="hapusSemuaLogKaryawan(${item.id}, true)" class="text-[11px] text-rose-600 hover:underline font-semibold">
+              Hapus semua log ${item.nama}
+            </button>
+            <button type="button" onclick="prepareRecreateLog(${item.id})" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-[11px] px-3 py-1.5 rounded-lg inline-flex items-center gap-1 transition">
+              <i class="fa-solid fa-plus"></i> Buat Ulang Log
+            </button>
+          </div>
+        ` : "");
       }
 
       document.getElementById("modal-detail").classList.remove("hidden");
