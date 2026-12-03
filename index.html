@@ -141,6 +141,42 @@
         </div>
       </div>
 
+      <!-- Kelola Daftar Pengguna / Karyawan (Tambah, Update Nama, Kurangi/Hapus) -->
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+          <div>
+            <h3 class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-users-gear"></i> Kelola Pengguna / Karyawan (Tambah, Update Nama, Kurangi)
+            </h3>
+            <p class="text-[11px] text-slate-400">Tambah karyawan baru, edit/update nama pengguna kapan saja, atau kurangi/hapus pengguna yang tidak lagi aktif.</p>
+          </div>
+          <span class="text-[11px] font-mono text-slate-400" id="admin-emp-count">0 Pengguna</span>
+        </div>
+
+        <!-- Form Tambah Pengguna Baru -->
+        <form onsubmit="tambahPengguna(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div>
+            <label class="block mb-1 text-slate-400">Nama Pengguna Baru</label>
+            <input type="text" id="new-emp-nama" placeholder="Misal: DANI" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+          </div>
+          <div>
+            <label class="block mb-1 text-slate-400">Divisi</label>
+            <select id="new-emp-divisi" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-500">
+              <option value="BAR">BAR</option>
+              <option value="KITCHEN">KITCHEN</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3.5 py-2 rounded-lg flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-user-plus"></i> Tambah Pengguna
+            </button>
+          </div>
+        </form>
+
+        <!-- Daftar Pengguna untuk Update Nama atau Kurangi -->
+        <div id="admin-employee-manager-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+
       <!-- Kelola & Hapus Log Salah per Karyawan -->
       <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -558,6 +594,7 @@
         btnText.innerText = "Tutup Admin";
         recalculateAllStats();
         syncTextareaWithData();
+        renderEmployeeManagerList();
         renderAdminLogList();
       } else {
         panel.classList.add("hidden");
@@ -600,9 +637,10 @@
         }
         globalData = parsed.map(normalizeRecord);
         populateDropdowns();
-        recalculateEmployeeStats(emp);
+        recalculateAllStats();
         syncTextareaWithData();
         renderTable();
+        renderEmployeeManagerList();
         renderAdminLogList();
         setBannerStatus("warn", "Perubahan JSON diterapkan di sesi ini. Klik <strong>Download data.json Baru</strong> lalu ganti file <code>data.json</code> di GitHub.");
       } catch (err) {
@@ -626,6 +664,7 @@
           populateDropdowns();
           syncTextareaWithData();
           renderTable();
+          renderEmployeeManagerList();
           renderAdminLogList();
           setBannerStatus("warn", `File <code>${file.name}</code> dimuat ke tampilan. Klik <strong>Download data.json Baru</strong> untuk menyimpannya sebelum upload ke GitHub.`);
         } catch (err) {
@@ -912,6 +951,141 @@
       } catch (err) {
         fallbackCopyText(dataUrl);
       }
+    }
+
+
+    function getNextEmployeeId() {
+      const maxId = globalData.reduce((m, e) => Math.max(m, Number(e.id) || 0), 0);
+      return maxId + 1;
+    }
+
+    function tambahPengguna(event) {
+      if (event) event.preventDefault();
+      const namaInput = document.getElementById("new-emp-nama");
+      const divInput = document.getElementById("new-emp-divisi");
+      const cleanName = String(namaInput?.value || "").trim().toUpperCase();
+      const cleanDiv = String(divInput?.value || "BAR").trim().toUpperCase() || "BAR";
+
+      if (!cleanName) {
+        alert("Masukkan nama pengguna terlebih dahulu.");
+        namaInput?.focus();
+        return;
+      }
+
+      const duplicate = globalData.find(e => String(e.nama || "").toUpperCase() === cleanName);
+      if (duplicate) {
+        const proceed = window.confirm(`Nama "${cleanName}" sudah ada di daftar (${duplicate.divisi}). Tetap tambahkan sebagai entri baru?`);
+        if (!proceed) return;
+      }
+
+      const newEmp = recalculateEmployeeStats({
+        id: getNextEmployeeId(),
+        nama: cleanName,
+        divisi: cleanDiv,
+        telat_menit: 0,
+        kejadian: 0,
+        denda: 0,
+        log: []
+      });
+
+      globalData.push(newEmp);
+      if (namaInput) namaInput.value = "";
+
+      populateDropdowns();
+      syncTextareaWithData();
+      renderTable();
+      renderEmployeeManagerList();
+      renderAdminLogList();
+      setBannerStatus("warn", `Pengguna baru <strong>${cleanName}</strong> (${cleanDiv}) ditambahkan. Klik <strong>Download data.json Baru</strong> atau <strong>Download ZIP JSON</strong> lalu unggah ke GitHub.`);
+    }
+
+    function updateNamaPengguna(empId) {
+      const emp = globalData.find(e => Number(e.id) === Number(empId));
+      if (!emp) return;
+
+      const inputEl = document.getElementById(`edit-nama-${empId}`);
+      const divEl = document.getElementById(`edit-div-${empId}`);
+      const nextNama = String(inputEl?.value || "").trim().toUpperCase();
+      const nextDiv = String(divEl?.value || emp.divisi || "BAR").trim().toUpperCase() || "BAR";
+
+      if (!nextNama) {
+        alert("Nama pengguna tidak boleh kosong.");
+        inputEl?.focus();
+        return;
+      }
+
+      const prevNama = emp.nama;
+      emp.nama = nextNama;
+      emp.divisi = nextDiv;
+      recalculateEmployeeStats(emp);
+
+      populateDropdowns();
+      syncTextareaWithData();
+      renderTable();
+      renderEmployeeManagerList();
+      renderAdminLogList();
+      setBannerStatus("warn", `Nama pengguna diperbarui: <strong>${prevNama}</strong> &rarr; <strong>${nextNama}</strong> (${nextDiv}). Jangan lupa unduh/salin <code>data.json</code> baru.`);
+      alert(`Nama pengguna berhasil diupdate menjadi ${nextNama} (${nextDiv}).`);
+    }
+
+    function kurangiPengguna(empId) {
+      const idx = globalData.findIndex(e => Number(e.id) === Number(empId));
+      if (idx === -1) return;
+
+      const emp = globalData[idx];
+      const logCount = Array.isArray(emp.log) ? emp.log.length : 0;
+      const warnExtra = logCount > 0
+        ? ` Pengguna ini memiliki ${logCount} catatan log (${emp.telat_menit} mnt, denda Rp ${Number(emp.denda || 0).toLocaleString("id-ID")}) yang juga akan ikut terhapus dari daftar.`
+        : "";
+
+      const ok = window.confirm(`Kurangi/hapus pengguna "${emp.nama}" (${emp.divisi}) dari daftar?${warnExtra}`);
+      if (!ok) return;
+
+      const removedName = emp.nama;
+      globalData.splice(idx, 1);
+
+      populateDropdowns();
+      syncTextareaWithData();
+      renderTable();
+      renderEmployeeManagerList();
+      renderAdminLogList();
+      setBannerStatus("warn", `Pengguna <strong>${removedName}</strong> dihapus dari daftar. Klik <strong>Download data.json Baru</strong> atau <strong>Download ZIP JSON</strong> untuk menyimpan perubahan.`);
+    }
+
+    function renderEmployeeManagerList() {
+      const container = document.getElementById("admin-employee-manager-list");
+      const countEl = document.getElementById("admin-emp-count");
+      if (countEl) {
+        countEl.innerText = `${globalData.length} Pengguna`;
+      }
+      if (!container) return;
+
+      if (globalData.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 bg-slate-900 border border-slate-800 rounded-lg p-3 text-center">Belum ada pengguna di daftar. Silakan tambahkan pengguna baru di atas.</div>`;
+        return;
+      }
+
+      container.innerHTML = globalData.map((emp, idx) => `
+        <div class="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+            <span class="text-[11px] font-mono text-slate-500 w-6">#${idx + 1}</span>
+            <input type="text" id="edit-nama-${emp.id}" value="${String(emp.nama || "").replace(/"/g, "&quot;")}" aria-label="Nama ${emp.nama}" class="bg-slate-950 border border-slate-700 rounded-md px-2.5 py-1 text-white font-semibold uppercase text-xs w-36 sm:w-44 focus:outline-none focus:border-amber-500">
+            <select id="edit-div-${emp.id}" class="bg-slate-950 border border-slate-700 rounded-md px-2 py-1 text-slate-200 text-xs focus:outline-none focus:border-amber-500">
+              <option value="BAR" ${emp.divisi === "BAR" ? "selected" : ""}>BAR</option>
+              <option value="KITCHEN" ${emp.divisi === "KITCHEN" ? "selected" : ""}>KITCHEN</option>
+            </select>
+            <span class="text-[10px] text-slate-400">${emp.kejadian || 0}x telat • ${emp.telat_menit || 0} mnt</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="updateNamaPengguna(${emp.id})" class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 transition" title="Simpan perubahan nama pengguna">
+              <i class="fa-solid fa-check"></i> Update
+            </button>
+            <button type="button" onclick="kurangiPengguna(${emp.id})" class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 transition" title="Kurangi/hapus pengguna dari daftar">
+              <i class="fa-solid fa-user-minus"></i> Kurangi
+            </button>
+          </div>
+        </div>
+      `).join("");
     }
 
   </script>
