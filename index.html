@@ -126,6 +126,15 @@
           <button onclick="downloadJsonFile()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-lg flex items-center gap-1.5 transition">
             <i class="fa-solid fa-download"></i> Download data.json Baru
           </button>
+          <button type="button" onclick="downloadJsonZip()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition" title="Buat dan unduh file ZIP berisi data.json">
+            <i class="fa-solid fa-file-zipper"></i> Download ZIP JSON
+          </button>
+          <button type="button" onclick="copyJsonOnly()" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold text-xs px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition" title="Salin teks JSON untuk langsung paste">
+            <i class="fa-regular fa-copy"></i> Copy JSON
+          </button>
+          <button type="button" onclick="copyZipBase64()" class="bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 text-xs px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition" title="Salin paket ZIP dalam format Base64">
+            <i class="fa-solid fa-code"></i> Copy ZIP (B64)
+          </button>
           <button onclick="copyWaRecap()" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition">
             <i class="fa-brands fa-whatsapp"></i> Salin Rekap WA
           </button>
@@ -773,6 +782,138 @@
     }
 
     loadDataFromJson();
+
+    // --- Pembuat File ZIP murni (CRC32 + ZIP Local File Header & Central Directory) ---
+    const CRC32_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[i] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function computeCrc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function createSingleFileZipBlob(filename, textContent) {
+      const encoder = new TextEncoder();
+      const nameBytes = encoder.encode(filename);
+      const dataBytes = encoder.encode(textContent);
+      const crc = computeCrc32(dataBytes);
+      const size = dataBytes.length;
+
+      // Local File Header (30 bytes + name)
+      const localHeader = new Uint8Array(30 + nameBytes.length);
+      const lhView = new DataView(localHeader.buffer);
+      lhView.setUint32(0, 0x04034b50, true);
+      lhView.setUint16(4, 20, true);
+      lhView.setUint16(6, 0x0800, true); // UTF-8
+      lhView.setUint16(8, 0, true); // Store (0)
+      lhView.setUint16(10, 0, true);
+      lhView.setUint16(12, 0x0021, true);
+      lhView.setUint32(14, crc, true);
+      lhView.setUint32(18, size, true);
+      lhView.setUint32(22, size, true);
+      lhView.setUint16(26, nameBytes.length, true);
+      lhView.setUint16(28, 0, true);
+      localHeader.set(nameBytes, 30);
+
+      // Central Directory Header (46 bytes + name)
+      const centralHeader = new Uint8Array(46 + nameBytes.length);
+      const chView = new DataView(centralHeader.buffer);
+      chView.setUint32(0, 0x02014b50, true);
+      chView.setUint16(4, 20, true);
+      chView.setUint16(6, 20, true);
+      chView.setUint16(8, 0x0800, true); // UTF-8
+      chView.setUint16(10, 0, true); // Store (0)
+      chView.setUint16(12, 0, true);
+      chView.setUint16(14, 0x0021, true);
+      chView.setUint32(16, crc, true);
+      chView.setUint32(20, size, true);
+      chView.setUint32(24, size, true);
+      chView.setUint16(28, nameBytes.length, true);
+      chView.setUint16(30, 0, true);
+      chView.setUint16(32, 0, true);
+      chView.setUint16(34, 0, true);
+      chView.setUint16(36, 0, true);
+      chView.setUint32(38, 0, true);
+      chView.setUint32(42, 0, true); // offset 0
+      centralHeader.set(nameBytes, 46);
+
+      // End of Central Directory Record (22 bytes)
+      const eocd = new Uint8Array(22);
+      const eocdView = new DataView(eocd.buffer);
+      eocdView.setUint32(0, 0x06054b50, true);
+      eocdView.setUint16(4, 0, true);
+      eocdView.setUint16(6, 0, true);
+      eocdView.setUint16(8, 1, true);
+      eocdView.setUint16(10, 1, true);
+      eocdView.setUint32(12, centralHeader.length, true);
+      eocdView.setUint32(16, localHeader.length + dataBytes.length, true);
+      eocdView.setUint16(20, 0, true);
+
+      return new Blob([localHeader, dataBytes, centralHeader, eocd], { type: "application/zip" });
+    }
+
+    function getFormattedJsonText() {
+      recalculateAllStats();
+      return JSON.stringify(globalData, null, 2) + "\n";
+    }
+
+    function downloadJsonZip() {
+      const jsonText = getFormattedJsonText();
+      const zipBlob = createSingleFileZipBlob("data.json", jsonText);
+      const url = URL.createObjectURL(zipBlob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "data-json-update.zip";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setBannerStatus("ok", "File <code>data-json-update.zip</code> (berisi <code>data.json</code>) berhasil dibuat. Ekstrak atau unggah langsung.");
+    }
+
+    async function copyJsonOnly() {
+      const text = JSON.stringify(globalData, null, 2);
+      try {
+        await navigator.clipboard.writeText(text);
+        setBannerStatus("ok", "Isi <code>data.json</code> tersalin! Anda bisa langsung tempel di editor GitHub atau kotak tempel JSON.");
+        alert("JSON berhasil disalin ke clipboard! Siap di-paste.");
+      } catch (err) {
+        fallbackCopyText(text);
+      }
+    }
+
+    async function copyZipBase64() {
+      const jsonText = getFormattedJsonText();
+      const zipBlob = createSingleFileZipBlob("data.json", jsonText);
+      const buffer = await zipBlob.arrayBuffer();
+      const bytes = new Uint8Array(buffer);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      const b64 = btoa(binary);
+      const dataUrl = "data:application/zip;base64," + b64;
+      try {
+        await navigator.clipboard.writeText(dataUrl);
+        setBannerStatus("ok", "Paket ZIP (Base64 data URL) tersalin ke clipboard.");
+        alert("Data ZIP (Base64) berhasil disalin ke clipboard!");
+      } catch (err) {
+        fallbackCopyText(dataUrl);
+      }
+    }
+
   </script>
 </body>
 </html>
