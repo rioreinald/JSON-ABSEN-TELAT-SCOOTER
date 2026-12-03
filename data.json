@@ -1,0 +1,194 @@
+[
+  {
+    "id": 1,
+    "nama": "ALVIN",
+    "divisi": "BAR",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 2,
+    "nama": "SEM",
+    "divisi": "BAR",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 3,
+    "nama": "VICKY",
+    "divisi": "BAR",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 4,
+    "nama": "RITO",
+    "divisi": "BAR",
+    "telat_menit": 11,
+    "kejadian": 1,
+    "denda": 11000,
+    "log": [
+      {
+        "tgl": "2026-12-03",
+        "shift": "SORE",
+        "menit": 11,
+        "jam": "15:41"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "nama": "KIBO",
+    "divisi": "BAR",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 6,
+    "nama": "AJI",
+    "divisi": "BAR",
+    "telat_menit": 5,
+    "kejadian": 1,
+    "denda": 5000,
+    "log": [
+      {
+        "tgl": "2026-12-03",
+        "shift": "PAGI",
+        "menit": 5,
+        "jam": "07:35"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "nama": "MEGA",
+    "divisi": "BAR",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 8,
+    "nama": "FEBY",
+    "divisi": "BAR",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 9,
+    "nama": "ZAN",
+    "divisi": "BAR",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 10,
+    "nama": "GILANG",
+    "divisi": "BAR",
+    "telat_menit": 12,
+    "kejadian": 1,
+    "denda": 12000,
+    "log": [
+      {
+        "tgl": "2026-12-03",
+        "shift": "SORE",
+        "menit": 12,
+        "jam": "15:42"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "nama": "REHAN",
+    "divisi": "KITCHEN",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 12,
+    "nama": "NISA",
+    "divisi": "KITCHEN",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 13,
+    "nama": "YUNI",
+    "divisi": "KITCHEN",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 14,
+    "nama": "RONI",
+    "divisi": "KITCHEN",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 15,
+    "nama": "SITI",
+    "divisi": "KITCHEN",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 16,
+    "nama": "FADLI",
+    "divisi": "KITCHEN",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 17,
+    "nama": "RISKI",
+    "divisi": "KITCHEN",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 18,
+    "nama": "WENDI",
+    "divisi": "KITCHEN",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 19,
+    "nama": "SISI",
+    "divisi": "KITCHEN",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  }
+]
