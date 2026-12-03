@@ -7,117 +7,74 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
-<body class="bg-slate-100 min-h-screen text-slate-800 font-sans pb-12">
+<body class="bg-slate-100 min-h-screen text-slate-800 font-sans pb-14">
 
-  <!-- Header -->
-  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
-    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+  <!-- Header (Khusus Lihat Data) -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
       <div class="flex items-center space-x-3">
         <div class="bg-amber-500 p-2 rounded-lg text-slate-900 font-bold">
-          <i class="fa-solid fa-stopwatch text-xl"></i>
+          <i class="fa-solid fa-stopwatch text-lg"></i>
         </div>
         <div>
-          <h1 class="text-lg font-bold leading-tight">Scooter Operations</h1>
-          <p class="text-xs text-slate-400">Rekap Keterlambatan & Denda (Desember 2026)</p>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">Scooter Operations</h1>
+          <p class="text-[11px] text-slate-400">Rekap Keterlambatan & Denda • Desember 2026</p>
         </div>
       </div>
-      <div class="flex items-center space-x-2">
-        <button id="btn-sync" onclick="loadDataFromGithub()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg text-slate-200 border border-slate-700 flex items-center gap-1 transition">
-          <i class="fa-solid fa-rotate"></i> <span class="hidden sm:inline">Refresh Data</span>
-        </button>
-        <button id="btn-admin-toggle" onclick="toggleAdminPanel()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-xs px-3 py-2 rounded-lg flex items-center gap-1 transition">
-          <i class="fa-solid fa-user-gear"></i> <span id="admin-btn-text">Mode Admin</span>
-        </button>
-      </div>
+
+      <button onclick="loadDataFromJson()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3.5 py-2 rounded-lg text-slate-200 border border-slate-700 flex items-center gap-1.5 transition" title="Muat ulang data terbaru">
+        <i class="fa-solid fa-rotate"></i>
+        <span>Muat Ulang</span>
+      </button>
     </div>
   </header>
 
-  <main class="max-w-4xl mx-auto px-4 mt-6 space-y-6">
+  <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
 
-    <!-- Status Banner / Sync Notice -->
-    <div id="sync-notice" class="hidden bg-emerald-100 border border-emerald-400 text-emerald-800 px-4 py-3 rounded-xl text-xs flex justify-between items-center">
-      <span><i class="fa-solid fa-circle-check me-1"></i> Data berhasil disinkronkan dari <code>data.json</code>!</span>
-      <button onclick="document.getElementById('sync-notice').classList.add('hidden')"><i class="fa-solid fa-xmark"></i></button>
+    <!-- Status Banner -->
+    <div id="status-banner" class="bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-xl text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm">
+      <div class="flex items-center gap-2">
+        <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+        <span id="status-text">Memuat rekap terbaru...</span>
+      </div>
+      <span id="status-time" class="text-[11px] text-slate-400 font-mono"></span>
     </div>
 
     <!-- Stats Summary -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
         <span class="text-xs font-medium text-slate-500">Total Akumulasi Denda</span>
         <div class="mt-2 text-lg sm:text-xl font-extrabold text-rose-600" id="stat-denda">Rp 0</div>
       </div>
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
         <span class="text-xs font-medium text-slate-500">Total Menit Telat</span>
         <div class="mt-2 text-lg sm:text-xl font-extrabold text-amber-600" id="stat-menit">0 Menit</div>
       </div>
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
         <span class="text-xs font-medium text-slate-500">Jumlah Kejadian</span>
         <div class="mt-2 text-lg sm:text-xl font-extrabold text-slate-700" id="stat-kejadian">0 Kali</div>
       </div>
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
         <span class="text-xs font-medium text-slate-500">Tarif Denda</span>
-        <div class="mt-2 text-lg sm:text-xl font-extrabold text-indigo-600">Rp 1.000/mnt</div>
+        <div class="mt-2 text-lg sm:text-xl font-extrabold text-indigo-600" id="stat-tarif">Rp 1.000/mnt</div>
       </div>
     </div>
 
-    <!-- PANEL ADMIN FORM INPUT (Hidden by default) -->
-    <section id="admin-panel" class="hidden bg-slate-900 text-white p-5 rounded-2xl shadow-xl border border-slate-800 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h2 class="text-sm font-bold text-amber-400 flex items-center gap-2">
-          <i class="fa-solid fa-pen-to-square"></i> Form Input Keterlambatan (Khusus Admin)
-        </h2>
-        <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md font-mono">ADMIN MODE</span>
+    <!-- Sorotan: 3 Teratas Sering Telat -->
+    <section class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-fire"></i>
+          </span>
+          <div>
+            <h2 class="text-xs sm:text-sm font-bold text-slate-800">Sorotan — 5 Teratas Sering Telat</h2>
+            <p class="text-[11px] text-slate-500">Diurutkan berdasarkan frekuensi kejadian telat, lalu total menit telat</p>
+          </div>
+        </div>
+        <span class="text-[10px] font-semibold uppercase tracking-wider bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md">Top 5</span>
       </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-        <div>
-          <label class="block mb-1 text-slate-400">Pilih Karyawan</label>
-          <select id="input-karyawan" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500"></select>
-        </div>
-        <div>
-          <label class="block mb-1 text-slate-400">Tanggal</label>
-          <input type="date" id="input-tanggal" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500" value="2026-12-04">
-        </div>
-        <div>
-          <label class="block mb-1 text-slate-400">Shift</label>
-          <select id="input-shift" onchange="handleShiftChange()" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500">
-            <option value="PAGI">PAGI (07:30)</option>
-            <option value="SORE">SORE (15:30)</option>
-            <option value="MID">MID (Custom Jam)</option>
-          </select>
-        </div>
-        <div id="mid-time-wrapper" class="hidden">
-          <label class="block mb-1 text-amber-300 font-semibold">Jam Jadwal MID</label>
-          <input type="time" id="input-jam-mid" value="11:00" onchange="hitungOtomatisDariJam()" class="w-full bg-slate-800 border border-amber-500/70 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-400">
-        </div>
-        <div id="jam-masuk-wrapper">
-          <label class="block mb-1 text-slate-400">Jam Masuk (Opsional)</label>
-          <input type="time" id="input-jam-masuk" onchange="hitungOtomatisDariJam()" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500">
-        </div>
-        <div id="menit-wrapper">
-          <label class="block mb-1 text-slate-400">Menit Telat</label>
-          <input type="number" id="input-menit" min="1" placeholder="Misal: 10" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500">
-        </div>
-      </div>
-
-      <p id="auto-calc-hint" class="hidden text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
-        <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Untuk shift <strong>MID</strong>, atur <strong>Jam Jadwal MID</strong> sesuai shift hari itu. Jika <strong>Jam Masuk</strong> diisi lewat dari jam jadwal MID, selisih menit telat akan dihitung otomatis (atau isi manual di kolom <strong>Menit Telat</strong>).
-      </p>
-
-      <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800 justify-between items-center">
-        <button onclick="tambahKeterlambatan()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-xs px-4 py-2.5 rounded-lg flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-plus"></i> Tambah Data Keterlambatan
-        </button>
-
-        <div class="flex gap-2">
-          <button onclick="downloadJsonFile()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-lg flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-download"></i> Download data.json Baru
-          </button>
-          <button onclick="copyWaRecap()" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs px-3 py-2 rounded-lg flex items-center gap-1 transition">
-            <i class="fa-brands fa-whatsapp"></i> Salin WA
-          </button>
-        </div>
-      </div>
+      <div id="top-late-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
     </section>
 
     <!-- Controls: Search & Filter -->
@@ -151,7 +108,7 @@
               <th class="p-3.5 text-center">Frekuensi Telat</th>
               <th class="p-3.5 text-right">Total Menit</th>
               <th class="p-3.5 text-right">Akumulasi Denda</th>
-              <th class="p-3.5 text-center">Detail / Aksi</th>
+              <th class="p-3.5 text-center">Rincian</th>
             </tr>
           </thead>
           <tbody id="table-body" class="divide-y divide-slate-100"></tbody>
@@ -179,17 +136,20 @@
   </div>
 
   <script>
+    const TARIF_PER_MENIT = 1000;
+    const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
     let globalData = [
       { id: 1, nama: "ALVIN", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
       { id: 2, nama: "SEM", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
       { id: 3, nama: "VICKY", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 4, nama: "RITO", divisi: "BAR", telat_menit: 11, kejadian: 1, denda: 11000, log: [{ tgl: "2026-12-03", shift: "SORE", menit: 11, jam: "15:41", jam_masuk_acuan: "15:30" }] },
+      { id: 4, nama: "RITO", divisi: "BAR", telat_menit: 11, kejadian: 1, denda: 11000, log: [{ tgl: "2026-12-03", shift: "SORE", menit: 11, jam: "15:41", jam_jadwal_acuan: "15:30" }] },
       { id: 5, nama: "KIBO", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 6, nama: "AJI", divisi: "BAR", telat_menit: 5, kejadian: 1, denda: 5000, log: [{ tgl: "2026-12-03", shift: "PAGI", menit: 5, jam: "07:35", jam_masuk_acuan: "07:30" }] },
+      { id: 6, nama: "AJI", divisi: "BAR", telat_menit: 5, kejadian: 1, denda: 5000, log: [{ tgl: "2026-12-03", shift: "PAGI", menit: 5, jam: "07:35", jam_jadwal_acuan: "07:30" }] },
       { id: 7, nama: "MEGA", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
       { id: 8, nama: "FEBY", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
       { id: 9, nama: "ZAN", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 10, nama: "GILANG", divisi: "BAR", telat_menit: 12, kejadian: 1, denda: 12000, log: [{ tgl: "2026-12-03", shift: "SORE", menit: 12, jam: "15:42", jam_masuk_acuan: "15:30" }] },
+      { id: 10, nama: "GILANG", divisi: "BAR", telat_menit: 12, kejadian: 1, denda: 12000, log: [{ tgl: "2026-12-03", shift: "SORE", menit: 12, jam: "15:42", jam_jadwal_acuan: "15:30" }] },
       { id: 11, nama: "REHAN", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
       { id: 12, nama: "NISA", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
       { id: 13, nama: "YUNI", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
@@ -201,92 +161,148 @@
       { id: 19, nama: "SISI", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] }
     ];
 
-    let isAdmin = false;
-
-    function parseMinutes(timeStr) {
-      if (!timeStr || !timeStr.includes(":")) return null;
-      const [h, m] = timeStr.split(":").map(Number);
-      if (Number.isNaN(h) || Number.isNaN(m)) return null;
-      return h * 60 + m;
-    }
-
-    function getShiftReferenceTime(shift) {
-      if (shift === "PAGI") return "07:30";
-      if (shift === "SORE") return "15:30";
-      if (shift === "MID") return document.getElementById("input-jam-mid").value || "11:00";
-      return null;
-    }
-
-    function handleShiftChange() {
-      const shift = document.getElementById("input-shift").value;
-      const midWrapper = document.getElementById("mid-time-wrapper");
-      const hint = document.getElementById("auto-calc-hint");
-      if (shift === "MID") {
-        midWrapper.classList.remove("hidden");
-        hint.classList.remove("hidden");
-      } else {
-        midWrapper.classList.add("hidden");
-        hint.classList.add("hidden");
+    function getDayNameFromDate(dateStr, explicitDay) {
+      if (explicitDay && String(explicitDay).trim() !== "") {
+        return String(explicitDay).trim();
       }
-      hitungOtomatisDariJam();
+      if (!dateStr || typeof dateStr !== "string") return "";
+      const match = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) return "";
+      const year = Number(match[1]);
+      const month = Number(match[2]) - 1;
+      const day = Number(match[3]);
+      const dt = new Date(Date.UTC(year, month, day));
+      if (Number.isNaN(dt.getTime())) return "";
+      return NAMA_HARI[dt.getUTCDay()] || "";
     }
 
-    function hitungOtomatisDariJam() {
-      const shift = document.getElementById("input-shift").value;
-      const refTime = getShiftReferenceTime(shift);
-      const jamMasuk = document.getElementById("input-jam-masuk").value;
-      const refMin = parseMinutes(refTime);
-      const masukMin = parseMinutes(jamMasuk);
-
-      if (refMin !== null && masukMin !== null) {
-        const diff = masukMin - refMin;
-        document.getElementById("input-menit").value = diff > 0 ? diff : 0;
-      }
+    function formatTanggalDenganHari(logEntry) {
+      const tgl = logEntry?.tgl ? String(logEntry.tgl).trim() : "";
+      const hari = getDayNameFromDate(tgl, logEntry?.hari);
+      if (hari && tgl) return `${hari}, ${tgl}`;
+      if (hari) return hari;
+      if (tgl) return tgl;
+      return "-";
     }
 
-    async function loadDataFromGithub() {
+    function normalizeRecord(item, index) {
+      const logs = Array.isArray(item.log) ? item.log : [];
+      const computedMenit = typeof item.telat_menit === "number"
+        ? item.telat_menit
+        : logs.reduce((sum, l) => sum + (Number(l.menit) || 0), 0);
+      const computedKejadian = typeof item.kejadian === "number"
+        ? item.kejadian
+        : logs.length;
+      const computedDenda = typeof item.denda === "number"
+        ? item.denda
+        : computedMenit * TARIF_PER_MENIT;
+
+      return {
+        id: item.id ?? (index + 1),
+        nama: String(item.nama || `KARYAWAN ${index + 1}`).toUpperCase(),
+        divisi: String(item.divisi || "BAR").toUpperCase(),
+        telat_menit: computedMenit,
+        kejadian: computedKejadian,
+        denda: computedDenda,
+        log: logs
+      };
+    }
+
+    function setBannerStatus(mode, message) {
+      const dot = document.getElementById("status-dot");
+      const text = document.getElementById("status-text");
+      const time = document.getElementById("status-time");
+
+      dot.className = "w-2.5 h-2.5 rounded-full inline-block " + (
+        mode === "ok" ? "bg-emerald-500" : "bg-amber-500"
+      );
+      text.innerHTML = message;
+      time.innerText = "Update cek: " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    async function loadDataFromJson() {
       try {
-        const response = await fetch('data.json?v=' + Date.now());
-        if (response.ok) {
-          globalData = await response.json();
-          document.getElementById('sync-notice').classList.remove('hidden');
-          setTimeout(() => document.getElementById('sync-notice').classList.add('hidden'), 4000);
-        }
+        const response = await fetch("data.json?v=" + Date.now(), { cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const parsed = await response.json();
+        if (!Array.isArray(parsed)) throw new Error("Format JSON tidak sesuai");
+
+        globalData = parsed.map(normalizeRecord);
+        setBannerStatus("ok", "Rekap tersinkron dari data terbaru.");
       } catch (err) {
-        console.log("Menggunakan data default (data.json belum dimuat/offline)");
+        setBannerStatus("warn", "Menampilkan data bawaan awal.");
       }
-      populateDropdowns();
+      renderTopLate();
       renderTable();
     }
 
-    function populateDropdowns() {
-      const select = document.getElementById('input-karyawan');
-      select.innerHTML = globalData.map(e => `<option value="${e.id}">${e.nama} (${e.divisi})</option>`).join('');
+    function renderTopLate() {
+      const container = document.getElementById("top-late-list");
+      const ranked = [...globalData]
+        .filter(item => (Number(item.kejadian) || 0) > 0 || (Number(item.telat_menit) || 0) > 0)
+        .sort((a, b) => {
+          const kejDiff = (Number(b.kejadian) || 0) - (Number(a.kejadian) || 0);
+          if (kejDiff !== 0) return kejDiff;
+          const mntDiff = (Number(b.telat_menit) || 0) - (Number(a.telat_menit) || 0);
+          if (mntDiff !== 0) return mntDiff;
+          return String(a.nama).localeCompare(String(b.nama));
+        })
+        .slice(0, 5);
+
+      if (ranked.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-xs text-slate-400 bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">Belum ada karyawan yang tercatat terlambat.</div>`;
+        return;
+      }
+
+      const badges = [
+        "bg-amber-500 text-slate-950",
+        "bg-slate-300 text-slate-900",
+        "bg-orange-200 text-orange-950",
+        "bg-indigo-100 text-indigo-900",
+        "bg-teal-100 text-teal-900"
+      ];
+
+      container.innerHTML = ranked.map((item, idx) => `
+        <button type="button" onclick="showDetail(${item.id})" class="text-left bg-slate-50 hover:bg-amber-50/60 border border-slate-200 hover:border-amber-300 rounded-xl p-3.5 transition flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-6 h-6 rounded-full font-extrabold text-xs flex items-center justify-center shrink-0 ${badges[idx] || "bg-slate-200 text-slate-800"}">#${idx + 1}</span>
+            <div class="min-w-0">
+              <div class="font-bold text-xs sm:text-sm text-slate-800 truncate">${item.nama}</div>
+              <div class="text-[10px] text-slate-500">${item.divisi} • ${item.telat_menit} mnt</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-xs font-extrabold text-rose-600">${item.kejadian}x telat</div>
+            <div class="text-[10px] font-semibold text-slate-600">Rp ${Number(item.denda || 0).toLocaleString("id-ID")}</div>
+          </div>
+        </button>
+      `).join("");
     }
 
     function renderTable() {
-      const search = document.getElementById('search-input').value.toLowerCase();
-      const divFilter = document.getElementById('filter-divisi').value;
-      const statusFilter = document.getElementById('filter-status').value;
+      const search = document.getElementById("search-input").value.toLowerCase();
+      const divFilter = document.getElementById("filter-divisi").value;
+      const statusFilter = document.getElementById("filter-status").value;
 
-      let filtered = globalData.filter(item => {
+      const filtered = globalData.filter(item => {
         const matchSearch = item.nama.toLowerCase().includes(search);
-        const matchDiv = divFilter === 'ALL' || item.divisi === divFilter;
-        const matchStatus = statusFilter === 'ALL' || 
-                           (statusFilter === 'TELAT' && item.telat_menit > 0) || 
-                           (statusFilter === 'BERSIH' && item.telat_menit === 0);
+        const matchDiv = divFilter === "ALL" || item.divisi === divFilter;
+        const matchStatus = statusFilter === "ALL" ||
+          (statusFilter === "TELAT" && item.telat_menit > 0) ||
+          (statusFilter === "BERSIH" && item.telat_menit === 0);
         return matchSearch && matchDiv && matchStatus;
       });
 
-      const totalDenda = globalData.reduce((acc, curr) => acc + curr.denda, 0);
-      const totalMenit = globalData.reduce((acc, curr) => acc + curr.telat_menit, 0);
-      const totalKejadian = globalData.reduce((acc, curr) => acc + curr.kejadian, 0);
+      const totalDenda = globalData.reduce((acc, curr) => acc + (Number(curr.denda) || 0), 0);
+      const totalMenit = globalData.reduce((acc, curr) => acc + (Number(curr.telat_menit) || 0), 0);
+      const totalKejadian = globalData.reduce((acc, curr) => acc + (Number(curr.kejadian) || 0), 0);
 
-      document.getElementById('stat-denda').innerText = `Rp ${totalDenda.toLocaleString('id-ID')}`;
-      document.getElementById('stat-menit').innerText = `${totalMenit} Menit`;
-      document.getElementById('stat-kejadian').innerText = `${totalKejadian} Kali`;
+      document.getElementById("stat-denda").innerText = `Rp ${totalDenda.toLocaleString("id-ID")}`;
+      document.getElementById("stat-menit").innerText = `${totalMenit} Menit`;
+      document.getElementById("stat-kejadian").innerText = `${totalKejadian} Kali`;
+      document.getElementById("stat-tarif").innerText = `Rp ${TARIF_PER_MENIT.toLocaleString("id-ID")}/mnt`;
 
-      const tbody = document.getElementById('table-body');
+      const tbody = document.getElementById("table-body");
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada data ditemukan.</td></tr>`;
         return;
@@ -296,14 +312,14 @@
         <tr class="hover:bg-slate-50 transition">
           <td class="p-3.5 font-bold text-slate-800">${item.nama}</td>
           <td class="p-3.5">
-            <span class="px-2 py-0.5 text-[10px] rounded font-semibold ${item.divisi === 'BAR' ? 'bg-amber-100 text-amber-800' : item.divisi === 'KITCHEN' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'}">
+            <span class="px-2 py-0.5 text-[10px] rounded font-semibold ${item.divisi === "BAR" ? "bg-amber-100 text-amber-800" : item.divisi === "KITCHEN" ? "bg-blue-100 text-blue-800" : "bg-purple-100 text-purple-800"}">
               ${item.divisi}
             </span>
           </td>
-          <td class="p-3.5 text-center">${item.kejadian > 0 ? `<span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded font-bold">${item.kejadian}x</span>` : '-'}</td>
-          <td class="p-3.5 text-right font-medium">${item.telat_menit > 0 ? `${item.telat_menit} mnt` : '0'}</td>
-          <td class="p-3.5 text-right font-bold ${item.denda > 0 ? 'text-rose-600' : 'text-slate-400'}">
-            Rp ${item.denda.toLocaleString('id-ID')}
+          <td class="p-3.5 text-center">${item.kejadian > 0 ? `<span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded font-bold">${item.kejadian}x</span>` : "-"}</td>
+          <td class="p-3.5 text-right font-medium">${item.telat_menit > 0 ? `${item.telat_menit} mnt` : "0"}</td>
+          <td class="p-3.5 text-right font-bold ${item.denda > 0 ? "text-rose-600" : "text-slate-400"}">
+            Rp ${Number(item.denda || 0).toLocaleString("id-ID")}
           </td>
           <td class="p-3.5 text-center">
             <button onclick="showDetail(${item.id})" class="text-indigo-600 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded font-medium text-[11px] transition">
@@ -311,118 +327,46 @@
             </button>
           </td>
         </tr>
-      `).join('');
-    }
-
-    function toggleAdminPanel() {
-      isAdmin = !isAdmin;
-      const panel = document.getElementById('admin-panel');
-      const btnText = document.getElementById('admin-btn-text');
-      if (isAdmin) {
-        panel.classList.remove('hidden');
-        btnText.innerText = "Tutup Admin";
-      } else {
-        panel.classList.add('hidden');
-        btnText.innerText = "Mode Admin";
-      }
-    }
-
-    function tambahKeterlambatan() {
-      const empId = parseInt(document.getElementById('input-karyawan').value);
-      const tgl = document.getElementById('input-tanggal').value;
-      const shift = document.getElementById('input-shift').value;
-      const jamMasuk = document.getElementById('input-jam-masuk').value;
-      const jamMid = shift === "MID" ? (document.getElementById('input-jam-mid').value || "11:00") : null;
-      const menit = parseInt(document.getElementById('input-menit').value);
-
-      if (!menit || menit <= 0) {
-        alert("Masukkan menit keterlambatan yang valid (lebih dari 0).");
-        return;
-      }
-
-      const emp = globalData.find(e => e.id === empId);
-      if (emp) {
-        emp.telat_menit += menit;
-        emp.kejadian += 1;
-        emp.denda += (menit * 1000);
-        if (!emp.log) emp.log = [];
-
-        const logEntry = { tgl, shift, menit };
-        if (jamMasuk) logEntry.jam = jamMasuk;
-        if (shift === "MID" && jamMid) logEntry.jam_jadwal_mid = jamMid;
-
-        emp.log.push(logEntry);
-
-        document.getElementById('input-menit').value = '';
-        document.getElementById('input-jam-masuk').value = '';
-        renderTable();
-        alert(`Berhasil menambahkan ${menit} menit telat untuk ${emp.nama}${shift === 'MID' ? ' (MID ' + jamMid + ')' : ''}. Jangan lupa klik 'Download data.json Baru'!`);
-      }
-    }
-
-    function downloadJsonFile() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(globalData, null, 2));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", "data.json");
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
-    }
-
-    function copyWaRecap() {
-      const totalDenda = globalData.reduce((acc, curr) => acc + curr.denda, 0);
-      let text = `📢 *REKAP KETERLAMBATAN SCOOTER (DESEMBER 2026)*\n`;
-      text += `-------------------------------------------\n`;
-      const telatList = globalData.filter(e => e.telat_menit > 0);
-      if (telatList.length === 0) {
-        text += `Alhamdulillah belum ada keterlambatan tercatat.\n`;
-      } else {
-        telatList.forEach(e => {
-          text += `• *${e.nama}* (${e.divisi}): ${e.telat_menit} mnt (${e.kejadian}x) -> Denda Rp ${e.denda.toLocaleString('id-ID')}\n`;
-        });
-      }
-      text += `-------------------------------------------\n`;
-      text += `💰 *TOTAL DENDA TERKUMPUL: Rp ${totalDenda.toLocaleString('id-ID')}*\n`;
-      text += `📌 *Cek rincian lengkap:* ${window.location.href}`;
-
-      navigator.clipboard.writeText(text);
-      alert("Teks rekap WhatsApp berhasil disalin! Anda tinggal menempelkannya (paste) di chat grup WhatsApp.");
+      `).join("");
     }
 
     function showDetail(id) {
-      const item = globalData.find(e => e.id === id);
+      const item = globalData.find(e => Number(e.id) === Number(id));
       if (!item) return;
 
-      document.getElementById('modal-nama').innerText = item.nama;
-      document.getElementById('modal-divisi').innerText = `Divisi: ${item.divisi} | Total Denda: Rp ${item.denda.toLocaleString('id-ID')}`;
+      document.getElementById("modal-nama").innerText = item.nama;
+      document.getElementById("modal-divisi").innerText = `Divisi: ${item.divisi} | Total Denda: Rp ${Number(item.denda || 0).toLocaleString("id-ID")}`;
 
-      const content = document.getElementById('modal-content');
+      const content = document.getElementById("modal-content");
       if (!item.log || item.log.length === 0) {
         content.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada catatan keterlambatan untuk ${item.nama}.</p>`;
       } else {
-        content.innerHTML = item.log.map(l => `
-          <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center text-xs">
-            <div>
-              <div class="font-bold text-slate-800">${l.tgl} (${l.shift}${l.jam_jadwal_mid ? ' ' + l.jam_jadwal_mid : ''})</div>
-              <div class="text-[10px] text-slate-500">${l.jam ? 'Jam Masuk: ' + l.jam : 'Shift Regular'}${l.jam_jadwal_mid ? ' • Jadwal MID: ' + l.jam_jadwal_mid : ''}</div>
+        content.innerHTML = item.log.map(l => {
+          const labelHariTanggal = formatTanggalDenganHari(l);
+          const shiftLabel = `${l.shift || "-"}${l.jam_jadwal_mid ? " " + l.jam_jadwal_mid : ""}`;
+          return `
+            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center text-xs">
+              <div>
+                <div class="font-bold text-slate-800">${labelHariTanggal} • ${shiftLabel}</div>
+                <div class="text-[10px] text-slate-500">${l.jam ? "Jam Masuk: " + l.jam : "Shift Regular"}${l.jam_jadwal_mid ? " • Jadwal MID: " + l.jam_jadwal_mid : ""}</div>
+              </div>
+              <div class="text-right">
+                <span class="font-bold text-rose-600">+${l.menit} Menit</span>
+                <div class="text-[10px] text-slate-400">Rp ${((Number(l.menit) || 0) * TARIF_PER_MENIT).toLocaleString("id-ID")}</div>
+              </div>
             </div>
-            <div class="text-right">
-              <span class="font-bold text-rose-600">+${l.menit} Menit</span>
-              <div class="text-[10px] text-slate-400">Rp ${(l.menit * 1000).toLocaleString('id-ID')}</div>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join("");
       }
 
-      document.getElementById('modal-detail').classList.remove('hidden');
+      document.getElementById("modal-detail").classList.remove("hidden");
     }
 
     function closeModal() {
-      document.getElementById('modal-detail').classList.add('hidden');
+      document.getElementById("modal-detail").classList.add("hidden");
     }
 
-    loadDataFromGithub();
+    loadDataFromJson();
   </script>
 </body>
 </html>
