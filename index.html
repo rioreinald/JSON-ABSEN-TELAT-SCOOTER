@@ -243,6 +243,71 @@
             cursor: pointer;
         }
 
+        .extract-controls {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        @media (min-width: 480px) {
+            .extract-controls {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .extract-preview-box {
+            margin-top: 10px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px;
+            display: none;
+        }
+
+        .extract-preview-box.active {
+            display: block;
+        }
+
+        .extract-meta-line {
+            font-size: 11px;
+            color: #334155;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .extract-scroll {
+            max-height: 180px;
+            overflow: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+        }
+
+        .extract-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        .extract-table th {
+            background: #1e293b;
+            color: #ffffff;
+            padding: 6px 8px;
+            font-size: 10px;
+            position: sticky;
+            top: 0;
+        }
+
+        .extract-table td {
+            padding: 6px 8px;
+            font-size: 11px;
+            border-bottom: 1px solid #f1f5f9;
+            white-space: nowrap;
+        }
+
         .helper-text {
             font-size: 11px;
             color: var(--text-muted);
@@ -635,6 +700,111 @@
             z-index: 1000;
         }
 
+        .extract-summary-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .extract-stat-pill {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 6px 8px;
+            text-align: center;
+        }
+
+        .extract-stat-pill span {
+            display: block;
+            font-size: 10px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .extract-stat-pill strong {
+            font-size: 12px;
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        .extract-scroll {
+            max-height: 240px;
+            overflow: auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+        }
+
+        .extract-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+        }
+
+        .extract-table th {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 8px 10px;
+            font-size: 10px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            position: sticky;
+            top: 0;
+            border-bottom: 2px solid #f59e0b;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .extract-table td {
+            padding: 7px 10px;
+            font-size: 11.5px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #1e293b;
+            white-space: nowrap;
+        }
+
+        .extract-table tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .extract-table tbody tr:hover {
+            background-color: #fef3c7;
+        }
+
+        .extract-row-num {
+            color: #64748b;
+            font-weight: 700;
+            text-align: center !important;
+            width: 34px;
+        }
+
+        .extract-num-cell {
+            text-align: right !important;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+
+        .extract-badge-bar {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .extract-badge-kitchen {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
         /* Offscreen render container for clean, uncropped PNG export */
         #renderStaging {
             position: fixed;
@@ -742,7 +912,58 @@
         <div class="admin-section" id="adminPanel">
             <div class="admin-header-bar">
                 <span class="admin-title">📝 Admin Panel (Per 1 Individu)</span>
-                <span style="font-size: 11px; color: var(--text-muted);">Excel • PNG • ZIP JSON</span>
+                <span style="font-size: 11px; color: var(--text-muted);">Extract Excel • PNG • ZIP JSON</span>
+            </div>
+
+            <!-- 0. Fitur Extract Excel (.xlsx / .xls / .csv) -->
+            <div class="sub-card">
+                <div class="sub-card-title">
+                    <span>📂 Extract File Excel (.xlsx / .xls / .csv)</span>
+                    <span style="font-size: 10px; color: var(--text-muted);">Import &amp; Export</span>
+                </div>
+                <input type="file" id="excelExtractInput" accept=".xlsx,.xls,.csv" hidden onchange="handleExcelExtractFile(event)">
+                <div class="btn-grid-2">
+                    <button class="btn-excel" onclick="document.getElementById('excelExtractInput').click()">📂 Pilih File Excel</button>
+                    <button class="btn-excel-outline" onclick="exportExtractedSheetXlsx()">⬇️ Export Sheet Aktif</button>
+                </div>
+
+                <div class="extract-preview-box" id="extractPreviewBox">
+                    <div class="extract-meta-line">
+                        <strong id="extractFileLabel">-</strong>
+                        <span id="extractStatsLabel">0 baris</span>
+                    </div>
+                    <div class="extract-controls">
+                        <select class="mini-input" id="extractSheetSelect" onchange="onChangeExtractSheet()"></select>
+                        <input type="text" class="mini-input" id="extractSearchInput" placeholder="Filter nama / kata kunci..." oninput="renderExtractPreview()">
+                    </div>
+                    <div class="btn-grid-2" style="margin-top: 8px;">
+                        <button class="btn-add" onclick="applyExtractedToEmployees('replace')">🔄 Timpa Data Karyawan</button>
+                        <button class="btn-dark" onclick="applyExtractedToEmployees('merge')">➕ Gabung / Update</button>
+                    </div>
+                    <div class="extract-summary-strip" style="margin-top: 8px;">
+                        <div class="extract-stat-pill">
+                            <span>BARIS TAMPIL</span>
+                            <strong id="extractCountVal">0</strong>
+                        </div>
+                        <div class="extract-stat-pill">
+                            <span>TOTAL MENIT</span>
+                            <strong id="extractMenitVal">0 mnt</strong>
+                        </div>
+                        <div class="extract-stat-pill">
+                            <span>EST. DENDA</span>
+                            <strong id="extractDendaVal">Rp 0</strong>
+                        </div>
+                    </div>
+                    <div class="extract-scroll">
+                        <table class="extract-table" id="extractPreviewTable">
+                            <thead></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="helper-text">
+                    Ekstrak data dari file Excel untuk pratinjau, unduh ulang sheet aktif, atau masukkan ke daftar karyawan &amp; rekap denda.
+                </div>
             </div>
 
             <!-- 1. Export Excel (Slip Per Individu 1 Lembar & Rekapitulasi Bulanan) -->
@@ -1213,16 +1434,18 @@
         const MAX_DENDA_HARIAN = 50000;
 
         let appData = [];
-        let shiftConfig = structuredClone(defaultShift);
+        let shiftConfig = JSON.parse(JSON.stringify(defaultShift));
         let selectedEmpId = null;
+        let extractedSheetsMap = {};
+        let activeExtractSheetName = "";
 
         async function initApp() {
             const savedShift = localStorage.getItem(KEY_BROWSER_SHIFT);
             if (savedShift) {
                 try {
-                    shiftConfig = { ...structuredClone(defaultShift), ...JSON.parse(savedShift) };
+                    shiftConfig = Object.assign(JSON.parse(JSON.stringify(defaultShift)), JSON.parse(savedShift));
                 } catch(e) {
-                    shiftConfig = structuredClone(defaultShift);
+                    shiftConfig = JSON.parse(JSON.stringify(defaultShift));
                 }
             }
 
@@ -1234,7 +1457,7 @@
                     appData = JSON.parse(savedBrowserData);
                     document.getElementById('syncBadge').textContent = "Sync: Perubahan Browser Aktif";
                 } catch(e) {
-                    appData = structuredClone(initialDefaultData);
+                    appData = JSON.parse(JSON.stringify(initialDefaultData));
                 }
             } else {
                 const remoteJson = await fetchRemoteDataJson();
@@ -1247,10 +1470,10 @@
                         appData = JSON.parse(savedBrowserData);
                         document.getElementById('syncBadge').textContent = "Sync: Lokal";
                     } catch(e) {
-                        appData = structuredClone(initialDefaultData);
+                        appData = JSON.parse(JSON.stringify(initialDefaultData));
                     }
                 } else {
-                    appData = structuredClone(initialDefaultData);
+                    appData = JSON.parse(JSON.stringify(initialDefaultData));
                     document.getElementById('syncBadge').textContent = "Sync: Bawaan";
                 }
             }
@@ -1287,7 +1510,7 @@
                 return {
                     id: emp.id || (idx + 1),
                     nama: (emp.nama || "").toUpperCase(),
-                    divisi: emp.divisi || "BAR",
+                    divisi: (emp.divisi || "BAR").toUpperCase(),
                     telat_menit: menit,
                     kejadian: kejadian,
                     denda: denda,
@@ -1303,6 +1526,262 @@
                 localStorage.setItem(KEY_BROWSER_MODIFIED, "true");
                 document.getElementById('syncBadge').textContent = "Sync: Perubahan Browser Aktif";
             }
+        }
+
+        // --- FITUR EXTRACT EXCEL (.xlsx / .xls / .csv) ---
+        function parseNumericValue(val) {
+            if (typeof val === "number") return isNaN(val) ? 0 : val;
+            const cleaned = String(val || "")
+                .replace(/rp/gi, "")
+                .replace(/\s+/g, "")
+                .replace(/\.(?=\d{3}(\D|$))/g, "")
+                .replace(/,/g, ".");
+            const num = parseFloat(cleaned.replace(/[^0-9.-]/g, ""));
+            return isNaN(num) ? 0 : num;
+        }
+
+        function handleExcelExtractFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (typeof XLSX === "undefined") {
+                alert("Library Excel belum termuat. Periksa koneksi internet.");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: "array", cellDates: true });
+                    extractedSheetsMap = {};
+
+                    wb.SheetNames.forEach((sheetName) => {
+                        const ws = wb.Sheets[sheetName];
+                        const rawRows = XLSX.utils.sheet_to_json(ws, { defval: "", raw: false });
+                        const rows = rawRows
+                            .map((row) => {
+                                const clean = {};
+                                let nonEmpty = false;
+                                Object.keys(row).forEach((k) => {
+                                    const colName = String(k || "").trim() || "Kolom";
+                                    let v = row[k];
+                                    if (v instanceof Date && !isNaN(v)) {
+                                        v = v.toISOString().slice(0, 10);
+                                    } else if (typeof v === "string") {
+                                        v = v.trim();
+                                    }
+                                    if (v !== "" && v !== null && v !== undefined) nonEmpty = true;
+                                    clean[colName] = v;
+                                });
+                                return nonEmpty ? clean : null;
+                            })
+                            .filter(Boolean);
+
+                        const headers = rows.length > 0 ? Object.keys(rows[0]) : [];
+                        extractedSheetsMap[sheetName] = { name: sheetName, rows, headers };
+                    });
+
+                    activeExtractSheetName = wb.SheetNames[0] || "";
+                    const select = document.getElementById("extractSheetSelect");
+                    select.innerHTML = wb.SheetNames.map((s) => {
+                        const count = (extractedSheetsMap[s] && extractedSheetsMap[s].rows.length) || 0;
+                        return `<option value="${escapeAttr(s)}">${escapeHtml(s)} (${count} baris)</option>`;
+                    }).join("");
+
+                    document.getElementById("extractFileLabel").textContent = file.name;
+                    document.getElementById("extractSearchInput").value = "";
+                    document.getElementById("extractPreviewBox").classList.add("active");
+                    renderExtractPreview();
+                    showToast(`📂 File ${file.name} berhasil diekstrak!`);
+                } catch (err) {
+                    alert("Gagal mengekstrak file Excel: " + err.message);
+                } finally {
+                    event.target.value = "";
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function onChangeExtractSheet() {
+            activeExtractSheetName = document.getElementById("extractSheetSelect").value;
+            renderExtractPreview();
+        }
+
+        function getFilteredExtractedRows() {
+            const sheet = extractedSheetsMap[activeExtractSheetName];
+            if (!sheet) return [];
+            const q = (document.getElementById("extractSearchInput").value || "").trim().toLowerCase();
+            if (!q) return sheet.rows;
+            return sheet.rows.filter((r) =>
+                Object.values(r).some((v) => String(v).toLowerCase().includes(q))
+            );
+        }
+
+        function isNumericColumn(headers, rows, col) {
+            const lc = col.toLowerCase();
+            if (lc.includes("menit") || lc.includes("kejadian") || lc.includes("frekuensi") || lc.includes("denda") || lc.includes("potongan") || lc.includes("no")) {
+                return true;
+            }
+            const sample = rows.slice(0, 15).map((r) => String(r[col] ?? "").trim()).filter(Boolean);
+            if (!sample.length) return false;
+            return sample.every((v) => /^-?(rp\s*)?[0-9.,]+$/i.test(v));
+        }
+
+        function formatExtractCell(col, val) {
+            const raw = String(val ?? "").trim();
+            const upper = raw.toUpperCase();
+            if (upper === "BAR") return `<span class="extract-badge-bar">BAR</span>`;
+            if (upper === "KITCHEN") return `<span class="extract-badge-kitchen">KITCHEN</span>`;
+            return escapeHtml(raw);
+        }
+
+        function renderExtractPreview() {
+            const sheet = extractedSheetsMap[activeExtractSheetName];
+            const thead = document.querySelector("#extractPreviewTable thead");
+            const tbody = document.querySelector("#extractPreviewTable tbody");
+
+            if (!sheet) {
+                thead.innerHTML = "";
+                tbody.innerHTML = "";
+                document.getElementById("extractStatsLabel").textContent = "0 baris";
+                document.getElementById("extractCountVal").textContent = "0";
+                document.getElementById("extractMenitVal").textContent = "0 mnt";
+                document.getElementById("extractDendaVal").textContent = "Rp 0";
+                return;
+            }
+
+            const filtered = getFilteredExtractedRows();
+            document.getElementById("extractStatsLabel").textContent = `${filtered.length} / ${sheet.rows.length} baris`;
+
+            const mapped = mapExtractedRowsToEmployees(filtered);
+            const sumMenit = mapped.reduce((acc, item) => acc + (item.telat_menit || 0), 0);
+            const sumDenda = sumMenit * TARIF_PER_MENIT;
+            document.getElementById("extractCountVal").textContent = `${filtered.length}`;
+            document.getElementById("extractMenitVal").textContent = `${sumMenit} mnt`;
+            document.getElementById("extractDendaVal").textContent = `Rp ${sumDenda.toLocaleString("id-ID")}`;
+
+            if (sheet.headers.length === 0) {
+                thead.innerHTML = "";
+                tbody.innerHTML = `<tr><td>Sheet kosong</td></tr>`;
+                return;
+            }
+
+            const numCols = new Set(sheet.headers.filter((h) => isNumericColumn(sheet.headers, filtered, h)));
+
+            thead.innerHTML = `<tr>
+                <th class="extract-row-num" style="background:#0f172a; color:#fbbf24;">#</th>
+                ${sheet.headers.map((h) => `<th style="${numCols.has(h) ? "text-align:right;" : ""}">${escapeHtml(h)}</th>`).join("")}
+            </tr>`;
+
+            const visibleRows = filtered.slice(0, 80);
+            tbody.innerHTML = visibleRows.map((row, idx) => {
+                const cells = sheet.headers.map((h) => {
+                    const cls = numCols.has(h) ? ` class="extract-num-cell"` : "";
+                    return `<td${cls}>${formatExtractCell(h, row[h])}</td>`;
+                }).join("");
+                return `<tr><td class="extract-row-num">${idx + 1}</td>${cells}</tr>`;
+            }).join("");
+        }
+
+        function exportExtractedSheetXlsx() {
+            const rows = getFilteredExtractedRows();
+            if (!rows.length) {
+                alert("Tidak ada data hasil ekstrak untuk di-export.");
+                return;
+            }
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, sanitizeSheetName(activeExtractSheetName || "Extracted"));
+            XLSX.writeFile(wb, `Extract_${activeExtractSheetName || "Data"}.xlsx`);
+            showToast("⬇️ Hasil ekstrak Excel berhasil diunduh!");
+        }
+
+        function mapExtractedRowsToEmployees(rows) {
+            if (!rows.length) return [];
+            const headers = Object.keys(rows[0]);
+            const lowerHeaders = headers.map((h) => h.toLowerCase());
+
+            const findCol = (candidates) => {
+                for (const c of candidates) {
+                    const idx = lowerHeaders.findIndex((h) => h === c || h.includes(c));
+                    if (idx !== -1) return headers[idx];
+                }
+                return null;
+            };
+
+            const colNama = findCol(["nama", "karyawan", "name", "employee", "staff"]) || headers[0];
+            const colDivisi = findCol(["divisi", "dept", "departemen", "bagian", "unit"]);
+            const colMenit = findCol(["menit", "telat_menit", "total menit", "minute", "terlambat"]);
+            const colKejadian = findCol(["kejadian", "frekuensi", "freq", "kali", "count"]);
+
+            return rows.map((r, i) => {
+                const nama = String(r[colNama] || "").trim().toUpperCase();
+                if (!nama) return null;
+                let divisi = colDivisi ? String(r[colDivisi] || "").trim().toUpperCase() : "BAR";
+                if (divisi !== "BAR" && divisi !== "KITCHEN") divisi = "BAR";
+                const menit = colMenit ? Math.max(0, Math.round(parseNumericValue(r[colMenit]))) : 0;
+                const kejadian = colKejadian
+                    ? Math.max(0, Math.round(parseNumericValue(r[colKejadian])))
+                    : (menit > 0 ? 1 : 0);
+                return {
+                    id: i + 1,
+                    nama,
+                    divisi,
+                    telat_menit: menit,
+                    kejadian,
+                    denda: menit * TARIF_PER_MENIT,
+                    log: []
+                };
+            }).filter(Boolean);
+        }
+
+        function applyExtractedToEmployees(mode) {
+            commitCurrentIndividualFields();
+            const rows = getFilteredExtractedRows();
+            const mapped = mapExtractedRowsToEmployees(rows);
+            if (!mapped.length) {
+                alert("Kolom nama tidak ditemukan pada data ekstrak.");
+                return;
+            }
+
+            if (mode === "replace") {
+                appData = mapped;
+            } else {
+                let maxId = appData.reduce((m, e) => (e.id > m ? e.id : m), 0);
+                mapped.forEach((item) => {
+                    const idx = appData.findIndex((e) => e.nama.toUpperCase() === item.nama);
+                    if (idx !== -1) {
+                        appData[idx] = Object.assign({}, appData[idx], {
+                            divisi: item.divisi,
+                            telat_menit: item.telat_menit,
+                            kejadian: item.kejadian,
+                            denda: item.telat_menit * TARIF_PER_MENIT
+                        });
+                    } else {
+                        maxId += 1;
+                        appData.push(Object.assign({}, item, { id: maxId }));
+                    }
+                });
+            }
+
+            selectedEmpId = appData.length > 0 ? appData[0].id : null;
+            persistToBrowser(true);
+            renderIndividualSelector();
+            renderSingleEmployeeEditor();
+            renderUserPanel();
+            showToast(`✅ ${mapped.length} data ekstrak diterapkan ke daftar karyawan!`);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/"/g, "&quot;");
         }
 
         function syncShiftInputs() {
@@ -1337,14 +1816,14 @@
         }
 
         function sanitizeSheetName(name) {
-            const cleaned = (name || "SLIP").replace(/[\/?*[\]:]/g, "").trim();
+            const cleaned = (name || "SLIP").replace(/[\/?*\[\]:]/g, "").trim();
             return cleaned.slice(0, 31) || "SLIP";
         }
 
         function configureOnePagePrint(ws) {
             ws["!pageSetup"] = {
                 orientation: "portrait",
-                paperSize: 9, // A4
+                paperSize: 9,
                 fitToWidth: 1,
                 fitToHeight: 1
             };
@@ -1374,7 +1853,6 @@
             });
 
             const lastRow = startRow + Math.max(rows.length - 1, 0);
-            const totalRow = lastRow + 1;
 
             if (rows.length > 0) {
                 aoa.push([
@@ -1467,11 +1945,9 @@
             const rows = getNormalizedData();
             const wb = XLSX.utils.book_new();
 
-            // Sheet 1: REKAPITULASI Bulanan
             const recapWs = buildRecapWorksheet(rows);
             XLSX.utils.book_append_sheet(wb, recapWs, "REKAPITULASI");
 
-            // Sheet Slip Per Individu (1 lembar per sheet)
             const usedNames = new Set(["REKAPITULASI"]);
             rows.forEach((emp) => {
                 let baseName = sanitizeSheetName(`SLIP_${emp.nama}`);
@@ -1976,8 +2452,8 @@
                 const remoteJson = await fetchRemoteDataJson();
                 appData = (remoteJson && Array.isArray(remoteJson) && remoteJson.length > 0)
                     ? remoteJson
-                    : structuredClone(initialDefaultData);
-                shiftConfig = structuredClone(defaultShift);
+                    : JSON.parse(JSON.stringify(initialDefaultData));
+                shiftConfig = JSON.parse(JSON.stringify(defaultShift));
                 selectedEmpId = appData.length > 0 ? appData[0].id : null;
                 persistToBrowser(false);
                 document.getElementById('syncBadge').textContent = remoteJson ? "Sync: Terupdate dari data.json" : "Sync: Bawaan";
