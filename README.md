@@ -1,7 +1,9 @@
-# Scooter Operations - Auto Calculate Lateness & Penalty
+# Scooter Operations - Multi-Shift & Automated Delay Tracker
 
-1. **Fitur Kalkulasi Otomatis Jam Kedatangan**: Admin tinggal memilih Shift (Pagi / Sore) dan menginput Jam Kedatangan karyawan (misal: 07:45). Sistem secara otomatis menghitung selisih menit keterlambatan terhadap jadwal acuan (misal: 07:30 -> 15 menit) dan mengalkulasikan total denda (Rp 1.000/menit).
-2. **Rekapitulasi & Log Otomatis**: Menambah/menghapus riwayat log telat secara otomatis meng-update Total Menit, Jumlah Kejadian, dan Total Denda karyawan.
-3. **Export Excel (.xlsx)**: Pas 1 halaman per slip individual + Sheet Rekapitulasi Bulanan dengan formula otomatis.
-4. **Export Gambar (PNG)**: Render resolusi tinggi tanpa terpotong di HP.
-5. **JSON & State Storage**: Perubahan langsung tersimpan di LocalStorage browser dan dapat diekstrak ke dalam ZIP JSON.
+## Perubahan Terbaru:
+1. Menambahkan opsi **SHIFT MIDDLE** dengan jam acuan default `14:00`.
+2. Pengaturan jam dasar shift di Admin Panel kini mencakup 3 Shift:
+   - **Pagi**: 07:30
+   - **Middle**: 14:00
+   - **Sore**: 15:30
+3. Form kalkulasi otomatis menyesuaikan acuan shift yang dipilih (Pagi / Middle / Sore).

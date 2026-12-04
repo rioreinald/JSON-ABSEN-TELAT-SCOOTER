@@ -153,8 +153,8 @@
 
         .shift-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
         }
 
         .shift-box {
@@ -165,7 +165,7 @@
         }
 
         .shift-label {
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 700;
             color: var(--text-muted);
             margin-bottom: 4px;
@@ -174,10 +174,10 @@
 
         .shift-time-input {
             width: 100%;
-            padding: 6px 8px;
+            padding: 6px 6px;
             border: 1px solid var(--border-color);
             border-radius: 6px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             color: #0f172a;
         }
@@ -413,6 +413,14 @@
             margin-bottom: 8px;
         }
 
+        .field-micro-label {
+            display: block;
+            font-size: 10px;
+            font-weight: 700;
+            color: #78350f;
+            margin-bottom: 3px;
+        }
+
         .mini-input {
             width: 100%;
             padding: 6px 8px;
@@ -420,17 +428,23 @@
             border-radius: 6px;
             font-size: 12px;
             background: white;
+            font-weight: 600;
+            color: #0f172a;
         }
 
-        .calc-preview {
-            background: #fef3c7;
+        .auto-calc-banner {
+            background: #ffffff;
             border: 1px dashed #f59e0b;
-            padding: 6px 8px;
             border-radius: 6px;
+            padding: 7px 10px;
             font-size: 11px;
-            color: #92400e;
+            color: #78350f;
             margin-bottom: 8px;
-            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
         }
 
         .btn-add-log {
@@ -646,7 +660,6 @@
             z-index: 1000;
         }
 
-        /* Offscreen render container for clean, uncropped PNG export */
         #renderStaging {
             position: fixed;
             left: -99999px;
@@ -746,17 +759,17 @@
     <div class="container">
         <div class="status-bar">
             <span>Waktu Cek: <strong id="clockText">17.13.44</strong></span>
-            <span>Shift Pagi: <strong id="labelShiftPagi">07:30</strong> • Sore: <strong id="labelShiftSore">15:30</strong></span>
+            <span>Pagi: <strong id="labelShiftPagi">07:30</strong> • Middle: <strong id="labelShiftMiddle">14:00</strong> • Sore: <strong id="labelShiftSore">15:30</strong></span>
             <span id="syncBadge">Sync: Lokal</span>
         </div>
 
         <div class="admin-section" id="adminPanel">
             <div class="admin-header-bar">
-                <span class="admin-title">📝 Admin Panel (Hitung Otomatis Keterlambatan)</span>
+                <span class="admin-title">📝 Admin Panel (Per 1 Individu)</span>
                 <span style="font-size: 11px; color: var(--text-muted);">Excel • PNG • ZIP JSON</span>
             </div>
 
-            <!-- 1. Export Excel (Slip Per Individu 1 Lembar & Rekapitulasi Bulanan) -->
+            <!-- 1. Export Excel -->
             <div class="sub-card">
                 <div class="sub-card-title">
                     <span>📊 Export Excel (Slip Individu & Rekap Bulanan)</span>
@@ -811,6 +824,10 @@
                     <div class="shift-box">
                         <label class="shift-label" for="shiftPagiInput">SHIFT PAGI</label>
                         <input type="time" class="shift-time-input" id="shiftPagiInput" onchange="updateShiftConfig()">
+                    </div>
+                    <div class="shift-box">
+                        <label class="shift-label" for="shiftMiddleInput">SHIFT MIDDLE</label>
+                        <input type="time" class="shift-time-input" id="shiftMiddleInput" onchange="updateShiftConfig()">
                     </div>
                     <div class="shift-box">
                         <label class="shift-label" for="shiftSoreInput">SHIFT SORE</label>
@@ -909,9 +926,7 @@
         </div>
     </div>
 
-    <!-- Offscreen container for uncropped image export -->
     <div id="renderStaging"></div>
-
     <div class="toast" id="toastMsg">Notifikasi</div>
 
     <script>
@@ -1213,6 +1228,7 @@
 ];
         const defaultShift = {
   "PAGI": "07:30",
+  "MIDDLE": "14:00",
   "SORE": "15:30"
 };
 
@@ -1289,36 +1305,86 @@
             }
         }
 
-        function recalculateEmployee(emp) {
-            if (!Array.isArray(emp.log)) emp.log = [];
-            
-            // Automatic recalculation based on log items
-            let totalMenit = 0;
-            emp.log.forEach(l => {
-                totalMenit += Math.max(0, parseInt(l.menit) || 0);
-            });
+        function parseTimeToMinutes(hhmm) {
+            if (!hhmm || typeof hhmm !== "string" || !hhmm.includes(":")) return null;
+            const parts = hhmm.split(":");
+            const h = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10);
+            if (isNaN(h) || isNaN(m)) return null;
+            return h * 60 + m;
+        }
 
-            emp.kejadian = emp.log.length;
-            emp.telat_menit = totalMenit;
-            emp.denda = totalMenit * TARIF_PER_MENIT;
+        function minutesToTimeStr(totalMins) {
+            const safe = ((totalMins % 1440) + 1440) % 1440;
+            const h = String(Math.floor(safe / 60)).padStart(2, "0");
+            const m = String(safe % 60).padStart(2, "0");
+            return `${h}:${m}`;
+        }
+
+        function getAcuanTimeByShift(shiftKey) {
+            if (shiftKey === "MIDDLE") return shiftConfig.MIDDLE || "14:00";
+            if (shiftKey === "SORE") return shiftConfig.SORE || "15:30";
+            return shiftConfig.PAGI || "07:30";
+        }
+
+        function onShiftOrTimeChanged(source = "jam") {
+            const shiftEl = document.getElementById("log_shift");
+            const jamEl = document.getElementById("log_jam");
+            const menitEl = document.getElementById("log_menit");
+            if (!shiftEl || !jamEl || !menitEl) return;
+
+            const shiftVal = shiftEl.value || "PAGI";
+            const acuanStr = getAcuanTimeByShift(shiftVal);
+            const acuanMins = parseTimeToMinutes(acuanStr);
+
+            if (source === "shift") {
+                if (acuanMins !== null) {
+                    const currentMenit = Math.max(0, parseInt(menitEl.value) || 0);
+                    jamEl.value = minutesToTimeStr(acuanMins + (currentMenit || 15));
+                }
+            } else if (source === "jam") {
+                const jamMins = parseTimeToMinutes(jamEl.value);
+                if (jamMins !== null && acuanMins !== null) {
+                    const selisih = jamMins - acuanMins;
+                    menitEl.value = selisih > 0 ? selisih : 0;
+                }
+            } else if (source === "menit") {
+                const menitVal = Math.max(0, parseInt(menitEl.value) || 0);
+                if (acuanMins !== null && menitVal > 0) {
+                    jamEl.value = minutesToTimeStr(acuanMins + menitVal);
+                }
+            }
+
+            updateAutoCalcPreview();
+        }
+
+        function updateAutoCalcPreview() {
+            const previewEl = document.getElementById("autoCalcPreview");
+            const menitEl = document.getElementById("log_menit");
+            const shiftEl = document.getElementById("log_shift");
+            if (!previewEl || !menitEl || !shiftEl) return;
+
+            const menit = Math.max(0, parseInt(menitEl.value) || 0);
+            const dendaLog = menit * TARIF_PER_MENIT;
+            const acuan = getAcuanTimeByShift(shiftEl.value);
+
+            previewEl.innerHTML = `
+                <span>Acuan <strong>${shiftEl.value} (${acuan})</strong> • Telat: <strong>${menit} mnt</strong></span>
+                <span>Denda log: <strong>Rp ${dendaLog.toLocaleString("id-ID")}</strong></span>
+            `;
         }
 
         function getNormalizedData() {
             return appData.map((emp, idx) => {
+                const menit = Math.max(0, parseInt(emp.telat_menit !== undefined ? emp.telat_menit : (emp.totalMenit || 0)) || 0);
+                const kejadian = Math.max(0, parseInt(emp.kejadian !== undefined ? emp.kejadian : (emp.frekuensi || 0)) || 0);
                 const logs = Array.isArray(emp.log) ? emp.log : [];
-                let totalMenit = 0;
-                if (logs.length > 0) {
-                    logs.forEach(l => { totalMenit += Math.max(0, parseInt(l.menit) || 0); });
-                } else {
-                    totalMenit = Math.max(0, parseInt(emp.telat_menit !== undefined ? emp.telat_menit : (emp.totalMenit || 0)) || 0);
-                }
-                const kejadian = logs.length > 0 ? logs.length : Math.max(0, parseInt(emp.kejadian !== undefined ? emp.kejadian : (emp.frekuensi || 0)) || 0);
-                const denda = totalMenit * TARIF_PER_MENIT;
+                const denda = menit * TARIF_PER_MENIT;
                 return {
                     id: emp.id || (idx + 1),
                     nama: (emp.nama || "").toUpperCase(),
                     divisi: emp.divisi || "BAR",
-                    telat_menit: totalMenit,
+                    telat_menit: menit,
                     kejadian: kejadian,
                     denda: denda,
                     log: logs
@@ -1337,15 +1403,19 @@
 
         function syncShiftInputs() {
             document.getElementById('shiftPagiInput').value = shiftConfig.PAGI || "07:30";
+            document.getElementById('shiftMiddleInput').value = shiftConfig.MIDDLE || "14:00";
             document.getElementById('shiftSoreInput').value = shiftConfig.SORE || "15:30";
             document.getElementById('labelShiftPagi').textContent = shiftConfig.PAGI || "07:30";
+            document.getElementById('labelShiftMiddle').textContent = shiftConfig.MIDDLE || "14:00";
             document.getElementById('labelShiftSore').textContent = shiftConfig.SORE || "15:30";
         }
 
         function updateShiftConfig() {
             shiftConfig.PAGI = document.getElementById('shiftPagiInput').value || "07:30";
+            shiftConfig.MIDDLE = document.getElementById('shiftMiddleInput').value || "14:00";
             shiftConfig.SORE = document.getElementById('shiftSoreInput').value || "15:30";
             document.getElementById('labelShiftPagi').textContent = shiftConfig.PAGI;
+            document.getElementById('labelShiftMiddle').textContent = shiftConfig.MIDDLE;
             document.getElementById('labelShiftSore').textContent = shiftConfig.SORE;
             persistToBrowser(true);
             renderSingleEmployeeEditor();
@@ -1374,7 +1444,7 @@
         function configureOnePagePrint(ws) {
             ws["!pageSetup"] = {
                 orientation: "portrait",
-                paperSize: 9, // A4
+                paperSize: 9,
                 fitToWidth: 1,
                 fitToHeight: 1
             };
@@ -1384,7 +1454,7 @@
         function buildRecapWorksheet(rows) {
             const aoa = [
                 ["SCOOTER OPERATIONS - REKAPITULASI BULANAN KETERLAMBATAN & DENDA"],
-                ["Periode: Desember 2026", `Tarif: Rp ${TARIF_PER_MENIT}/mnt (Max Rp ${MAX_DENDA_HARIAN.toLocaleString('id-ID')}/hari)`, `Acuan Shift: Pagi ${shiftConfig.PAGI} | Sore ${shiftConfig.SORE}`],
+                ["Periode: Desember 2026", `Tarif: Rp ${TARIF_PER_MENIT}/mnt (Max Rp ${MAX_DENDA_HARIAN.toLocaleString('id-ID')}/hari)`, `Acuan Shift: Pagi ${shiftConfig.PAGI} | Middle ${shiftConfig.MIDDLE} | Sore ${shiftConfig.SORE}`],
                 [],
                 ["NO", "NAMA KARYAWAN", "DIVISI", "FREKUENSI TELAT", "TOTAL MENIT", "POTONGAN DENDA (RP)", "STATUS"]
             ];
@@ -1404,7 +1474,6 @@
             });
 
             const lastRow = startRow + Math.max(rows.length - 1, 0);
-
             if (rows.length > 0) {
                 aoa.push([
                     "",
@@ -1435,7 +1504,7 @@
             const logs = Array.isArray(emp.log) && emp.log.length > 0 ? emp.log : [];
             const aoa = [
                 ["SLIP POTONGAN KETERLAMBATAN INDIVIDUAL (1 LEMBAR)"],
-                ["Periode: Desember 2026", `Shift Pagi: ${shiftConfig.PAGI} | Sore: ${shiftConfig.SORE}`],
+                ["Periode: Desember 2026", `Shift Pagi: ${shiftConfig.PAGI} | Middle: ${shiftConfig.MIDDLE} | Sore: ${shiftConfig.SORE}`],
                 [],
                 ["NAMA KARYAWAN", emp.nama, "DIVISI", emp.divisi],
                 ["FREKUENSI TELAT", emp.kejadian, "TOTAL MENIT", emp.telat_menit],
@@ -1495,12 +1564,9 @@
 
             const rows = getNormalizedData();
             const wb = XLSX.utils.book_new();
-
-            // Sheet 1: REKAPITULASI Bulanan
             const recapWs = buildRecapWorksheet(rows);
             XLSX.utils.book_append_sheet(wb, recapWs, "REKAPITULASI");
 
-            // Sheet Slip Per Individu (1 lembar per sheet)
             const usedNames = new Set(["REKAPITULASI"]);
             rows.forEach((emp) => {
                 let baseName = sanitizeSheetName(`SLIP_${emp.nama}`);
@@ -1606,7 +1672,7 @@
                 <div class="export-sheet">
                     <div class="export-header">
                         <h2>📊 REKAPITULASI BULANAN KETERLAMBATAN</h2>
-                        <p>Scooter Operations • Desember 2026 • Shift Pagi ${shiftConfig.PAGI} | Sore ${shiftConfig.SORE}</p>
+                        <p>Scooter Operations • Desember 2026 • Shift Pagi ${shiftConfig.PAGI} | Middle ${shiftConfig.MIDDLE} | Sore ${shiftConfig.SORE}</p>
                     </div>
                     <div class="export-meta-box">
                         <div><strong>Jumlah Karyawan:</strong> ${rows.length} Orang</div>
@@ -1812,34 +1878,6 @@
             }
         }
 
-        function calculateAutoDelay() {
-            const shift = document.getElementById('log_shift') ? document.getElementById('log_shift').value : "PAGI";
-            const jamInput = document.getElementById('log_jam') ? document.getElementById('log_jam').value : "";
-            const previewEl = document.getElementById('calcPreviewText');
-            const menitInput = document.getElementById('log_menit');
-
-            if (!jamInput || !menitInput) return;
-
-            const targetTimeStr = shift === "SORE" ? shiftConfig.SORE : shiftConfig.PAGI;
-            const [targetH, targetM] = targetTimeStr.split(':').map(Number);
-            const [inputH, inputM] = jamInput.split(':').map(Number);
-
-            const targetTotalMinutes = targetH * 60 + targetM;
-            const inputTotalMinutes = inputH * 60 + inputM;
-
-            let diff = inputTotalMinutes - targetTotalMinutes;
-            if (diff < 0) diff = 0; // Datang lebih awal atau tepat waktu
-
-            menitInput.value = diff;
-            if (previewEl) {
-                if (diff > 0) {
-                    previewEl.innerHTML = `⏱️ Jam Masuk (${jamInput}) vs Acuan (${targetTimeStr}) ➔ <strong>Telat ${diff} Menit</strong> (Denda: Rp ${(diff * TARIF_PER_MENIT).toLocaleString('id-ID')})`;
-                } else {
-                    previewEl.innerHTML = `✅ Jam Masuk (${jamInput}) ➔ Tepat Waktu / Lebih Awal (0 Menit)`;
-                }
-            }
-        }
-
         function renderSingleEmployeeEditor() {
             const container = document.getElementById('singleEmployeeEditor');
             if (selectedEmpId === null || appData.length === 0) {
@@ -1850,10 +1888,9 @@
             const emp = appData.find(e => e.id === selectedEmpId);
             if (!emp) return;
 
-            recalculateEmployee(emp);
-
             if (!Array.isArray(emp.log)) emp.log = [];
             const badgeClass = emp.divisi === 'BAR' ? 'badge-bar' : 'badge-kitchen';
+            const defaultJamPagi = minutesToTimeStr((parseTimeToMinutes(shiftConfig.PAGI) || 450) + 15);
 
             let logHtml = `<div class="log-section">
                 <div style="font-weight:700; color:#475569;">📜 Riwayat Log Telat (${emp.log.length}):</div>`;
@@ -1887,27 +1924,40 @@
 
                     <div class="stats-edit-row">
                         <div class="stat-box">
-                            <label class="stat-label" for="single_kejadian">Jumlah Kejadian (Otomatis)</label>
+                            <label class="stat-label" for="single_kejadian">Jumlah Kejadian</label>
                             <input type="number" class="input-num-full" id="single_kejadian" value="${emp.kejadian || 0}" min="0" onchange="commitAndSaveField()">
                         </div>
                         <div class="stat-box">
-                            <label class="stat-label" for="single_menit">Total Menit Telat (Otomatis)</label>
+                            <label class="stat-label" for="single_menit">Total Menit Telat</label>
                             <input type="number" class="input-num-full" id="single_menit" value="${emp.telat_menit || 0}" min="0" onchange="commitAndSaveField()">
                         </div>
                     </div>
 
                     <div class="quick-log-box">
-                        <div class="quick-log-title">⚡ Input Jam Masuk (Menit & Denda Terhitung Otomatis)</div>
+                        <div class="quick-log-title">⚡ Catat Telat Baru (Otomatis Hitung dari Jam Masuk & Shift)</div>
                         <div class="quick-log-grid">
-                            <input type="date" class="mini-input" id="log_tgl" value="2026-12-04">
-                            <select class="mini-input" id="log_shift" onchange="calculateAutoDelay()">
-                                <option value="PAGI">PAGI (${shiftConfig.PAGI})</option>
-                                <option value="SORE">SORE (${shiftConfig.SORE})</option>
-                            </select>
-                            <input type="time" class="mini-input" id="log_jam" value="07:45" onchange="calculateAutoDelay()" oninput="calculateAutoDelay()">
-                            <input type="number" class="mini-input" id="log_menit" placeholder="Menit telat (otomatis)" min="0">
+                            <div>
+                                <label class="field-micro-label" for="log_tgl">Tanggal</label>
+                                <input type="date" class="mini-input" id="log_tgl" value="2026-12-04">
+                            </div>
+                            <div>
+                                <label class="field-micro-label" for="log_shift">Shift Acuan</label>
+                                <select class="mini-input" id="log_shift" onchange="onShiftOrTimeChanged('shift')">
+                                    <option value="PAGI">PAGI (${shiftConfig.PAGI})</option>
+                                    <option value="MIDDLE">MIDDLE (${shiftConfig.MIDDLE || "14:00"})</option>
+                                    <option value="SORE">SORE (${shiftConfig.SORE})</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-micro-label" for="log_jam">Jam Masuk / Telat</label>
+                                <input type="time" class="mini-input" id="log_jam" value="${defaultJamPagi}" oninput="onShiftOrTimeChanged('jam')" onchange="onShiftOrTimeChanged('jam')">
+                            </div>
+                            <div>
+                                <label class="field-micro-label" for="log_menit">Menit Telat (Otomatis)</label>
+                                <input type="number" class="mini-input" id="log_menit" value="15" min="0" oninput="onShiftOrTimeChanged('menit')" onchange="onShiftOrTimeChanged('menit')">
+                            </div>
                         </div>
-                        <div class="calc-preview" id="calcPreviewText">⏱️ Masukkan jam kedatangan karyawan untuk kalkulasi otomatis</div>
+                        <div class="auto-calc-banner" id="autoCalcPreview"></div>
                         <button class="btn-add-log" onclick="addLogToEmployee(${emp.id})">+ Tambah Catatan Log</button>
                     </div>
 
@@ -1915,7 +1965,7 @@
                 </div>
             `;
 
-            setTimeout(calculateAutoDelay, 50);
+            updateAutoCalcPreview();
         }
 
         function commitAndSaveField() {
@@ -1931,16 +1981,22 @@
 
             const tgl = document.getElementById('log_tgl').value || "2026-12-04";
             const shift = document.getElementById('log_shift').value || "PAGI";
-            const menit = parseInt(document.getElementById('log_menit').value) || 0;
             const jam = document.getElementById('log_jam').value || "";
+            const acuan = getAcuanTimeByShift(shift);
+
+            let menit = parseInt(document.getElementById('log_menit').value) || 0;
+            const jamMins = parseTimeToMinutes(jam);
+            const acuanMins = parseTimeToMinutes(acuan);
+            if (jamMins !== null && acuanMins !== null) {
+                menit = Math.max(0, jamMins - acuanMins);
+            }
 
             if (menit <= 0) {
-                alert("Masukkan jam kedatangan yang terlambat dari acuan shift.");
+                alert("Jam masuk belum melewati jam acuan shift (0 menit telat). Sesuaikan jam masuk atau menit telat.");
                 return;
             }
 
             if (!Array.isArray(emp.log)) emp.log = [];
-            const acuan = shift === "SORE" ? shiftConfig.SORE : shiftConfig.PAGI;
 
             emp.log.push({
                 tgl: tgl,
@@ -1950,12 +2006,14 @@
                 jam_jadwal_acuan: acuan
             });
 
-            recalculateEmployee(emp);
+            emp.kejadian = (parseInt(emp.kejadian) || 0) + 1;
+            emp.telat_menit = (parseInt(emp.telat_menit) || 0) + menit;
+            emp.denda = emp.telat_menit * TARIF_PER_MENIT;
 
             persistToBrowser(true);
             renderSingleEmployeeEditor();
             renderUserPanel();
-            showToast(`➕ Log ${menit} menit ditambahkan untuk ${emp.nama}`);
+            showToast(`➕ Log ${menit} menit (Rp ${(menit * TARIF_PER_MENIT).toLocaleString('id-ID')}) ditambahkan untuk ${emp.nama}`);
         }
 
         function addNewEmployee() {
@@ -2010,7 +2068,11 @@
             const emp = appData.find(e => e.id === empId);
             if (emp && emp.log && emp.log[logIndex]) {
                 const deletedLog = emp.log.splice(logIndex, 1)[0];
-                recalculateEmployee(emp);
+                if (deletedLog.menit) {
+                    emp.telat_menit = Math.max(0, (parseInt(emp.telat_menit) || 0) - (parseInt(deletedLog.menit) || 0));
+                    emp.kejadian = Math.max(0, (parseInt(emp.kejadian) || 0) - 1);
+                    emp.denda = emp.telat_menit * TARIF_PER_MENIT;
+                }
                 persistToBrowser(true);
                 renderSingleEmployeeEditor();
                 renderUserPanel();
