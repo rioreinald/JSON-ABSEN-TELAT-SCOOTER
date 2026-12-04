@@ -6,6 +6,8 @@
     <title>Scooter Operations - Absensi & Denda</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <style>
         :root {
             --bg-main: #f4f6fb;
@@ -180,15 +182,13 @@
             color: #0f172a;
         }
 
-        .zip-row {
-            display: flex;
+        .btn-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             gap: 8px;
-            flex-wrap: wrap;
         }
 
-        .btn-zip-extract {
-            flex: 1;
-            min-width: 150px;
+        .btn-dark {
             background: #0f172a;
             color: white;
             border: none;
@@ -199,10 +199,10 @@
             cursor: pointer;
         }
 
-        .btn-zip-export {
-            background: #e0e7ff;
-            color: #1e3a8a;
-            border: 1px solid #c7d2fe;
+        .btn-excel {
+            background: #047857;
+            color: white;
+            border: none;
             padding: 9px 12px;
             border-radius: 6px;
             font-size: 12px;
@@ -210,7 +210,40 @@
             cursor: pointer;
         }
 
-        .zip-helper {
+        .btn-excel-outline {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-img {
+            background: #1d4ed8;
+            color: white;
+            border: none;
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-img-outline {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .helper-text {
             font-size: 11px;
             color: var(--text-muted);
             margin-top: 6px;
@@ -601,6 +634,90 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.2);
             z-index: 1000;
         }
+
+        /* Offscreen render container for clean, uncropped PNG export */
+        #renderStaging {
+            position: fixed;
+            left: -99999px;
+            top: 0;
+            width: 560px;
+            background: #ffffff;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .export-sheet {
+            width: 560px;
+            padding: 22px;
+            background: #ffffff;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+        }
+
+        .export-header {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 14px 16px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+
+        .export-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .export-header p {
+            font-size: 11px;
+            color: #cbd5e1;
+            margin-top: 3px;
+        }
+
+        .export-meta-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 12px;
+        }
+
+        .export-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .export-table th {
+            background: #1e293b;
+            color: #ffffff;
+            padding: 8px 10px;
+            font-size: 10px;
+            text-transform: uppercase;
+            border: 1px solid #334155;
+        }
+
+        .export-table td {
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+            font-size: 12px;
+        }
+
+        .export-total-bar {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #78350f;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+        }
     </style>
 </head>
 <body>
@@ -625,25 +742,55 @@
         <div class="admin-section" id="adminPanel">
             <div class="admin-header-bar">
                 <span class="admin-title">📝 Admin Panel (Per 1 Individu)</span>
-                <span style="font-size: 11px; color: var(--text-muted);">Persistensi Aman</span>
+                <span style="font-size: 11px; color: var(--text-muted);">Excel • PNG • ZIP JSON</span>
             </div>
 
-            <!-- 1. Extract / Unduh ZIP JSON -->
+            <!-- 1. Export Excel (Slip Per Individu 1 Lembar & Rekapitulasi Bulanan) -->
+            <div class="sub-card">
+                <div class="sub-card-title">
+                    <span>📊 Export Excel (Slip Individu & Rekap Bulanan)</span>
+                    <span style="font-size: 10px; color: var(--text-muted);">Format .xlsx</span>
+                </div>
+                <div class="btn-grid-2">
+                    <button class="btn-excel" onclick="exportFullExcelWorkbook()">📥 Excel Lengkap (Rekap + Semua Slip)</button>
+                    <button class="btn-excel-outline" onclick="exportSingleIndividualExcel()">👤 Slip Excel Individu Aktif (1 Lembar)</button>
+                </div>
+                <div class="helper-text">
+                    Setiap slip individu dibuat pas <strong>1 lembar cetak (portrait, fit 1 halaman)</strong>, dilengkapi sheet <strong>REKAPITULASI</strong> bulanan dengan rumus penjumlahan otomatis.
+                </div>
+            </div>
+
+            <!-- 2. Export Gambar PNG Tanpa Kepotong -->
+            <div class="sub-card">
+                <div class="sub-card-title">
+                    <span>🖼️ Export Gambar PNG (Tanpa Kepotong)</span>
+                    <span style="font-size: 10px; color: var(--text-muted);">Konten identik</span>
+                </div>
+                <div class="btn-grid-2">
+                    <button class="btn-img" onclick="exportRecapPngImage()">🖼️ PNG Rekapitulasi Bulanan</button>
+                    <button class="btn-img-outline" onclick="exportSingleSlipPngImage()">🪪 PNG Slip Individu Aktif</button>
+                </div>
+                <div class="helper-text">
+                    Dirender pada kanvas khusus beresolusi tinggi (2x) sehingga teks & tabel tidak terpotong layar HP.
+                </div>
+            </div>
+
+            <!-- 3. Extract ZIP JSON -->
             <div class="sub-card">
                 <div class="sub-card-title">
                     <span>📦 Extract / Unduh File ZIP JSON</span>
-                    <span style="font-size: 10px; color: var(--text-muted);">Data browser tetap tersimpan</span>
+                    <span style="font-size: 10px; color: var(--text-muted);">Data browser aman</span>
                 </div>
-                <div class="zip-row">
-                    <button class="btn-zip-extract" onclick="extractZipJson()">⬇️ Extract ZIP JSON (Data Aktif)</button>
-                    <button class="btn-zip-export" onclick="downloadJsonOnly()">📄 Unduh data.json</button>
+                <div class="btn-grid-2">
+                    <button class="btn-dark" onclick="extractZipJson()">⬇️ Extract ZIP JSON</button>
+                    <button class="btn-dark" style="background:#334155;" onclick="downloadJsonOnly()">📄 Unduh data.json</button>
                 </div>
-                <div class="zip-helper">
-                    Extract menghasilkan ZIP berisi <strong>data.json</strong> (dan <strong>shift_config.json</strong>) sesuai data terbaru di browser Anda, tanpa mereset tampilan browser. Upload isi <strong>data.json</strong> ke hosting/link user agar pengguna lain melihat data yang sama.
+                <div class="helper-text">
+                    Mengemas <strong>data.json</strong> dan <strong>shift_config.json</strong> tanpa mereset perubahan di browser Anda.
                 </div>
             </div>
 
-            <!-- 2. Pengaturan Dasar Shift -->
+            <!-- 4. Pengaturan Dasar Shift -->
             <div class="sub-card">
                 <div class="sub-card-title">
                     <span>🕒 Pengaturan Dasar Jam Shift</span>
@@ -661,7 +808,7 @@
                 </div>
             </div>
 
-            <!-- 3. Tambah Karyawan Baru -->
+            <!-- 5. Tambah Karyawan Baru -->
             <div class="sub-card">
                 <div class="sub-card-title">➕ Tambah Karyawan Baru</div>
                 <div class="add-emp-row">
@@ -674,7 +821,7 @@
                 </div>
             </div>
 
-            <!-- 4. Pilih & Edit 1 Individu -->
+            <!-- 6. Pilih & Edit 1 Individu -->
             <div class="sub-card" style="margin-bottom: 8px;">
                 <div class="sub-card-title">👤 Pilih Karyawan (Tampilan 1 Individu)</div>
                 <div class="selector-bar">
@@ -750,6 +897,9 @@
             </table>
         </div>
     </div>
+
+    <!-- Offscreen container for uncropped image export -->
+    <div id="renderStaging"></div>
 
     <div class="toast" id="toastMsg">Notifikasi</div>
 
@@ -1055,10 +1205,12 @@
   "SORE": "15:30"
 };
 
-        // Key utama browser (tidak ditimpa oleh file data.json eksternal jika browser sudah punya perubahan)
         const KEY_BROWSER_DATA = "scooter_operations_browser_state_v1";
         const KEY_BROWSER_SHIFT = "scooter_operations_shift_state_v1";
         const KEY_BROWSER_MODIFIED = "scooter_operations_user_modified_v1";
+
+        const TARIF_PER_MENIT = 1000;
+        const MAX_DENDA_HARIAN = 50000;
 
         let appData = [];
         let shiftConfig = structuredClone(defaultShift);
@@ -1078,7 +1230,6 @@
             const savedBrowserData = localStorage.getItem(KEY_BROWSER_DATA);
 
             if (hasBrowserChanges && savedBrowserData) {
-                // Prioritaskan data yang sudah diubah di browser agar tidak pernah kereset
                 try {
                     appData = JSON.parse(savedBrowserData);
                     document.getElementById('syncBadge').textContent = "Sync: Perubahan Browser Aktif";
@@ -1086,8 +1237,6 @@
                     appData = structuredClone(initialDefaultData);
                 }
             } else {
-                // Jika belum pernah diubah di browser (misalnya pengguna baru membuka link setelah data.json diupdate),
-                // coba ambil file data.json terbaru dari server/folder link
                 const remoteJson = await fetchRemoteDataJson();
                 if (remoteJson && Array.isArray(remoteJson) && remoteJson.length > 0) {
                     appData = remoteJson;
@@ -1127,6 +1276,24 @@
             } catch (err) {
                 return null;
             }
+        }
+
+        function getNormalizedData() {
+            return appData.map((emp, idx) => {
+                const menit = Math.max(0, parseInt(emp.telat_menit !== undefined ? emp.telat_menit : (emp.totalMenit || 0)) || 0);
+                const kejadian = Math.max(0, parseInt(emp.kejadian !== undefined ? emp.kejadian : (emp.frekuensi || 0)) || 0);
+                const logs = Array.isArray(emp.log) ? emp.log : [];
+                const denda = menit * TARIF_PER_MENIT;
+                return {
+                    id: emp.id || (idx + 1),
+                    nama: (emp.nama || "").toUpperCase(),
+                    divisi: emp.divisi || "BAR",
+                    telat_menit: menit,
+                    kejadian: kejadian,
+                    denda: denda,
+                    log: logs
+                };
+            });
         }
 
         function persistToBrowser(markAsModified = true) {
@@ -1169,6 +1336,339 @@
             }
         }
 
+        function sanitizeSheetName(name) {
+            const cleaned = (name || "SLIP").replace(/[\/?*[\]:]/g, "").trim();
+            return cleaned.slice(0, 31) || "SLIP";
+        }
+
+        function configureOnePagePrint(ws) {
+            ws["!pageSetup"] = {
+                orientation: "portrait",
+                paperSize: 9, // A4
+                fitToWidth: 1,
+                fitToHeight: 1
+            };
+            ws["!sheetViews"] = [{ showGridLines: true }];
+        }
+
+        function buildRecapWorksheet(rows) {
+            const aoa = [
+                ["SCOOTER OPERATIONS - REKAPITULASI BULANAN KETERLAMBATAN & DENDA"],
+                ["Periode: Desember 2026", `Tarif: Rp ${TARIF_PER_MENIT}/mnt (Max Rp ${MAX_DENDA_HARIAN.toLocaleString('id-ID')}/hari)`, `Acuan Shift: Pagi ${shiftConfig.PAGI} | Sore ${shiftConfig.SORE}`],
+                [],
+                ["NO", "NAMA KARYAWAN", "DIVISI", "FREKUENSI TELAT", "TOTAL MENIT", "POTONGAN DENDA (RP)", "STATUS"]
+            ];
+
+            const startRow = 5;
+            rows.forEach((emp, idx) => {
+                const excelRow = startRow + idx;
+                aoa.push([
+                    idx + 1,
+                    emp.nama,
+                    emp.divisi,
+                    emp.kejadian,
+                    emp.telat_menit,
+                    { f: `E${excelRow}*${TARIF_PER_MENIT}` },
+                    emp.telat_menit > 0 ? "ADA POTONGAN" : "NIHIL"
+                ]);
+            });
+
+            const lastRow = startRow + Math.max(rows.length - 1, 0);
+            const totalRow = lastRow + 1;
+
+            if (rows.length > 0) {
+                aoa.push([
+                    "",
+                    "TOTAL REKAPITULASI",
+                    "",
+                    { f: `SUM(D${startRow}:D${lastRow})` },
+                    { f: `SUM(E${startRow}:E${lastRow})` },
+                    { f: `SUM(F${startRow}:F${lastRow})` },
+                    ""
+                ]);
+            }
+
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws["!cols"] = [
+                { wch: 6 },
+                { wch: 20 },
+                { wch: 12 },
+                { wch: 18 },
+                { wch: 15 },
+                { wch: 20 },
+                { wch: 16 }
+            ];
+            configureOnePagePrint(ws);
+            return ws;
+        }
+
+        function buildIndividualSlipWorksheet(emp) {
+            const logs = Array.isArray(emp.log) && emp.log.length > 0 ? emp.log : [];
+            const aoa = [
+                ["SLIP POTONGAN KETERLAMBATAN INDIVIDUAL (1 LEMBAR)"],
+                ["Periode: Desember 2026", `Shift Pagi: ${shiftConfig.PAGI} | Sore: ${shiftConfig.SORE}`],
+                [],
+                ["NAMA KARYAWAN", emp.nama, "DIVISI", emp.divisi],
+                ["FREKUENSI TELAT", emp.kejadian, "TOTAL MENIT", emp.telat_menit],
+                ["TARIF / MENIT", TARIF_PER_MENIT, "TOTAL POTONGAN (RP)", { f: "D5*1000" }],
+                [],
+                ["NO", "TANGGAL", "SHIFT", "JAM MASUK", "MENIT TELAT", "POTONGAN LOG (RP)"]
+            ];
+
+            const logStart = 9;
+            if (logs.length === 0) {
+                aoa.push([1, "-", "-", "-", 0, 0]);
+            } else {
+                logs.forEach((l, i) => {
+                    const r = logStart + i;
+                    aoa.push([
+                        i + 1,
+                        l.tgl || "-",
+                        l.shift || "-",
+                        l.jam || "-",
+                        parseInt(l.menit) || 0,
+                        { f: `E${r}*${TARIF_PER_MENIT}` }
+                    ]);
+                });
+            }
+
+            const logEnd = logStart + Math.max(logs.length - 1, 0);
+            aoa.push([
+                "",
+                "JUMLAH RINCIAN LOG",
+                "",
+                "",
+                { f: `SUM(E${logStart}:E${logEnd})` },
+                { f: `SUM(F${logStart}:F${logEnd})` }
+            ]);
+
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws["!cols"] = [
+                { wch: 6 },
+                { wch: 15 },
+                { wch: 12 },
+                { wch: 14 },
+                { wch: 15 },
+                { wch: 20 }
+            ];
+            configureOnePagePrint(ws);
+            return ws;
+        }
+
+        function exportFullExcelWorkbook() {
+            commitCurrentIndividualFields();
+            persistToBrowser(true);
+
+            if (typeof XLSX === "undefined") {
+                alert("Library Excel belum termuat. Periksa koneksi internet.");
+                return;
+            }
+
+            const rows = getNormalizedData();
+            const wb = XLSX.utils.book_new();
+
+            // Sheet 1: REKAPITULASI Bulanan
+            const recapWs = buildRecapWorksheet(rows);
+            XLSX.utils.book_append_sheet(wb, recapWs, "REKAPITULASI");
+
+            // Sheet Slip Per Individu (1 lembar per sheet)
+            const usedNames = new Set(["REKAPITULASI"]);
+            rows.forEach((emp) => {
+                let baseName = sanitizeSheetName(`SLIP_${emp.nama}`);
+                let finalName = baseName;
+                let counter = 2;
+                while (usedNames.has(finalName)) {
+                    finalName = sanitizeSheetName(`${baseName.slice(0, 27)}_${counter}`);
+                    counter++;
+                }
+                usedNames.add(finalName);
+                const slipWs = buildIndividualSlipWorksheet(emp);
+                XLSX.utils.book_append_sheet(wb, slipWs, finalName);
+            });
+
+            const stamp = new Date().toISOString().slice(0, 10);
+            XLSX.writeFile(wb, `Slip_Potongan_dan_Rekapitulasi_${stamp}.xlsx`);
+            showToast("📊 Excel Rekapitulasi & Slip Individu berhasil di-export!");
+        }
+
+        function exportSingleIndividualExcel() {
+            commitCurrentIndividualFields();
+            persistToBrowser(true);
+
+            if (typeof XLSX === "undefined") {
+                alert("Library Excel belum termuat. Periksa koneksi internet.");
+                return;
+            }
+
+            const rows = getNormalizedData();
+            if (rows.length === 0) return;
+
+            const emp = rows.find(e => e.id === selectedEmpId) || rows[0];
+            const wb = XLSX.utils.book_new();
+            const slipWs = buildIndividualSlipWorksheet(emp);
+            XLSX.utils.book_append_sheet(wb, slipWs, sanitizeSheetName(`SLIP_${emp.nama}`));
+
+            XLSX.writeFile(wb, `Slip_Potongan_${emp.nama}.xlsx`);
+            showToast(`👤 Slip Excel ${emp.nama} (1 lembar) berhasil di-export!`);
+        }
+
+        async function renderHtmlToPng(htmlString, filename) {
+            if (typeof html2canvas === "undefined") {
+                alert("Library gambar belum termuat. Periksa koneksi internet.");
+                return;
+            }
+
+            const staging = document.getElementById("renderStaging");
+            staging.innerHTML = htmlString;
+            const target = staging.firstElementChild;
+
+            try {
+                const canvas = await html2canvas(target, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: "#ffffff",
+                    windowWidth: target.scrollWidth,
+                    windowHeight: target.scrollHeight,
+                    scrollX: 0,
+                    scrollY: 0
+                });
+
+                const dataUrl = canvas.toDataURL("image/png");
+                const a = document.createElement("a");
+                a.href = dataUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast(`🖼️ Gambar ${filename} berhasil di-export tanpa kepotong!`);
+            } catch (err) {
+                alert("Gagal membuat gambar: " + err.message);
+            } finally {
+                staging.innerHTML = "";
+            }
+        }
+
+        async function exportRecapPngImage() {
+            commitCurrentIndividualFields();
+            persistToBrowser(true);
+
+            const rows = getNormalizedData();
+            let totalMenit = 0;
+            let totalKejadian = 0;
+            let totalDenda = 0;
+
+            const bodyHtml = rows.map((emp, idx) => {
+                totalMenit += emp.telat_menit;
+                totalKejadian += emp.kejadian;
+                totalDenda += emp.denda;
+                return `
+                    <tr>
+                        <td style="text-align:center;">${idx + 1}</td>
+                        <td style="font-weight:700;">${emp.nama}</td>
+                        <td>${emp.divisi}</td>
+                        <td style="text-align:center;">${emp.kejadian}</td>
+                        <td style="text-align:right; font-weight:700;">${emp.telat_menit} mnt</td>
+                        <td style="text-align:right;">Rp ${emp.denda.toLocaleString('id-ID')}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            const html = `
+                <div class="export-sheet">
+                    <div class="export-header">
+                        <h2>📊 REKAPITULASI BULANAN KETERLAMBATAN</h2>
+                        <p>Scooter Operations • Desember 2026 • Shift Pagi ${shiftConfig.PAGI} | Sore ${shiftConfig.SORE}</p>
+                    </div>
+                    <div class="export-meta-box">
+                        <div><strong>Jumlah Karyawan:</strong> ${rows.length} Orang</div>
+                        <div><strong>Total Kejadian:</strong> ${totalKejadian} Kali</div>
+                        <div><strong>Total Menit Telat:</strong> ${totalMenit} Menit</div>
+                        <div><strong>Total Denda:</strong> Rp ${totalDenda.toLocaleString('id-ID')}</div>
+                    </div>
+                    <table class="export-table">
+                        <thead>
+                            <tr>
+                                <th style="width:36px; text-align:center;">NO</th>
+                                <th>KARYAWAN</th>
+                                <th>DIVISI</th>
+                                <th style="text-align:center;">TELAT</th>
+                                <th style="text-align:right;">MENIT</th>
+                                <th style="text-align:right;">DENDA</th>
+                            </tr>
+                        </thead>
+                        <tbody>${bodyHtml}</tbody>
+                    </table>
+                    <div class="export-total-bar">
+                        <span>AKUMULASI AKHIR (${totalMenit} Menit)</span>
+                        <span>Rp ${totalDenda.toLocaleString('id-ID')}</span>
+                    </div>
+                </div>
+            `;
+
+            const stamp = new Date().toISOString().slice(0, 10);
+            await renderHtmlToPng(html, `Rekapitulasi_Bulanan_${stamp}.png`);
+        }
+
+        async function exportSingleSlipPngImage() {
+            commitCurrentIndividualFields();
+            persistToBrowser(true);
+
+            const rows = getNormalizedData();
+            if (rows.length === 0) return;
+
+            const emp = rows.find(e => e.id === selectedEmpId) || rows[0];
+            const logs = Array.isArray(emp.log) && emp.log.length > 0 ? emp.log : [];
+
+            const logRowsHtml = logs.length === 0
+                ? `<tr><td colspan="5" style="text-align:center; color:#64748b;">Tidak ada catatan log keterlambatan</td></tr>`
+                : logs.map((l, i) => {
+                    const mnt = parseInt(l.menit) || 0;
+                    const pot = mnt * TARIF_PER_MENIT;
+                    return `
+                        <tr>
+                            <td style="text-align:center;">${i + 1}</td>
+                            <td>${l.tgl || "-"}</td>
+                            <td>${l.shift || "-"}</td>
+                            <td>${l.jam || "-"}</td>
+                            <td style="text-align:right;">${mnt} mnt (Rp ${pot.toLocaleString('id-ID')})</td>
+                        </tr>
+                    `;
+                }).join("");
+
+            const html = `
+                <div class="export-sheet">
+                    <div class="export-header">
+                        <h2>🪪 SLIP POTONGAN INDIVIDUAL</h2>
+                        <p>Scooter Operations • Desember 2026 • Tarif Rp ${TARIF_PER_MENIT}/menit</p>
+                    </div>
+                    <div class="export-meta-box">
+                        <div><strong>Nama:</strong> ${emp.nama}</div>
+                        <div><strong>Divisi:</strong> ${emp.divisi}</div>
+                        <div><strong>Frekuensi Telat:</strong> ${emp.kejadian} Kali</div>
+                        <div><strong>Total Menit:</strong> ${emp.telat_menit} Menit</div>
+                    </div>
+                    <table class="export-table">
+                        <thead>
+                            <tr>
+                                <th style="width:36px; text-align:center;">NO</th>
+                                <th>TANGGAL</th>
+                                <th>SHIFT</th>
+                                <th>JAM</th>
+                                <th style="text-align:right;">KETERLAMBATAN</th>
+                            </tr>
+                        </thead>
+                        <tbody>${logRowsHtml}</tbody>
+                    </table>
+                    <div class="export-total-bar">
+                        <span>TOTAL POTONGAN (${emp.nama})</span>
+                        <span>Rp ${emp.denda.toLocaleString('id-ID')}</span>
+                    </div>
+                </div>
+            `;
+
+            await renderHtmlToPng(html, `Slip_Potongan_${emp.nama}.png`);
+        }
+
         async function extractZipJson() {
             commitCurrentIndividualFields();
             updateShiftConfig();
@@ -1181,15 +1681,7 @@
 
             try {
                 const zip = new JSZip();
-                const cleanData = appData.map((item, idx) => ({
-                    id: item.id || idx + 1,
-                    nama: (item.nama || "").toUpperCase(),
-                    divisi: item.divisi || "BAR",
-                    telat_menit: Math.max(0, parseInt(item.telat_menit) || 0),
-                    kejadian: Math.max(0, parseInt(item.kejadian) || 0),
-                    denda: Math.max(0, (parseInt(item.telat_menit) || 0) * 1000),
-                    log: Array.isArray(item.log) ? item.log : []
-                }));
+                const cleanData = getNormalizedData();
 
                 zip.file("data.json", JSON.stringify(cleanData, null, 2));
                 zip.file("shift_config.json", JSON.stringify(shiftConfig, null, 2));
@@ -1215,16 +1707,7 @@
             commitCurrentIndividualFields();
             persistToBrowser(true);
 
-            const cleanData = appData.map((item, idx) => ({
-                id: item.id || idx + 1,
-                nama: (item.nama || "").toUpperCase(),
-                divisi: item.divisi || "BAR",
-                telat_menit: Math.max(0, parseInt(item.telat_menit) || 0),
-                kejadian: Math.max(0, parseInt(item.kejadian) || 0),
-                denda: Math.max(0, (parseInt(item.telat_menit) || 0) * 1000),
-                log: Array.isArray(item.log) ? item.log : []
-            }));
-
+            const cleanData = getNormalizedData();
             const blob = new Blob([JSON.stringify(cleanData, null, 2)], { type: "application/json" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
@@ -1296,7 +1779,7 @@
             if (kejEl && mntEl) {
                 emp.kejadian = Math.max(0, parseInt(kejEl.value) || 0);
                 emp.telat_menit = Math.max(0, parseInt(mntEl.value) || 0);
-                emp.denda = emp.telat_menit * 1000;
+                emp.denda = emp.telat_menit * TARIF_PER_MENIT;
             }
         }
 
@@ -1407,7 +1890,7 @@
 
             emp.kejadian = (parseInt(emp.kejadian) || 0) + 1;
             emp.telat_menit = (parseInt(emp.telat_menit) || 0) + menit;
-            emp.denda = emp.telat_menit * 1000;
+            emp.denda = emp.telat_menit * TARIF_PER_MENIT;
 
             persistToBrowser(true);
             renderSingleEmployeeEditor();
@@ -1470,7 +1953,7 @@
                 if (deletedLog.menit) {
                     emp.telat_menit = Math.max(0, (parseInt(emp.telat_menit) || 0) - (parseInt(deletedLog.menit) || 0));
                     emp.kejadian = Math.max(0, (parseInt(emp.kejadian) || 0) - 1);
-                    emp.denda = emp.telat_menit * 1000;
+                    emp.denda = emp.telat_menit * TARIF_PER_MENIT;
                 }
                 persistToBrowser(true);
                 renderSingleEmployeeEditor();
@@ -1552,7 +2035,7 @@
                 tbody.appendChild(tr);
             });
 
-            const totalDenda = totalMenit * 1000;
+            const totalDenda = totalMenit * TARIF_PER_MENIT;
 
             document.getElementById('totalMenitText').textContent = `${totalMenit} Menit`;
             document.getElementById('totalKejadianText').textContent = `${totalKejadian} Kali`;
