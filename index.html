@@ -12,6 +12,8 @@
             --card-bg: #ffffff;
             --primary-orange: #f59e0b;
             --primary-blue: #3b82f6;
+            --primary-green: #10b981;
+            --danger-red: #ef4444;
             --text-dark: #1f2937;
             --text-muted: #6b7280;
             --border-color: #e5e7eb;
@@ -35,40 +37,14 @@
             padding-bottom: 30px;
         }
 
-        .top-nav {
-            background-color: #1e293b;
-            color: white;
-            padding: 12px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .nav-title {
-            font-size: 16px;
-            font-weight: 600;
-        }
-
-        .nav-btn {
-            background: #334155;
-            color: white;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 13px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
         .header-card {
             background-color: var(--header-bg);
             color: white;
-            padding: 16px;
+            padding: 16px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
 
         .brand-info h1 {
@@ -97,7 +73,12 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            transition: all 0.2s;
+        }
+
+        .mode-toggle-btn:active {
+            transform: scale(0.96);
         }
 
         .container {
@@ -118,6 +99,237 @@
             justify-content: space-between;
         }
 
+        /* Admin Visual Form (Gaptek Friendly) */
+        .admin-section {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            border: 2px solid var(--primary-orange);
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        .admin-header-tabs {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .admin-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .tab-btn-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            background: #f1f5f9;
+            border: 1px solid var(--border-color);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .tab-btn.active {
+            background: #0f172a;
+            color: white;
+            border-color: #0f172a;
+        }
+
+        /* Add Employee Card */
+        .add-emp-card {
+            background: #f8fafc;
+            border: 1px dashed var(--primary-blue);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+
+        .add-emp-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .add-emp-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .add-input {
+            flex: 2;
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .add-select {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 12px;
+            background: white;
+        }
+
+        .btn-add {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* Easy List Item */
+        .easy-karyawan-list {
+            max-height: 320px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px;
+            background: #fafafa;
+            margin-bottom: 14px;
+        }
+
+        .easy-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .easy-item-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .easy-name-box {
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .easy-inputs {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .input-num {
+            width: 60px;
+            padding: 6px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 12px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .btn-delete-emp {
+            background: #fee2e2;
+            color: var(--danger-red);
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Log Details inside Easy Form */
+        .log-section {
+            background: #f1f5f9;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 11px;
+        }
+
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-top: 4px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-del-log {
+            color: var(--danger-red);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            margin-left: 6px;
+        }
+
+        textarea.code-editor {
+            width: 100%;
+            height: 240px;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            background-color: #0f172a;
+            color: #38bdf8;
+            outline: none;
+            resize: vertical;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-save-apply { background-color: var(--primary-green); color: white; }
+        .btn-reset { background-color: #ef4444; color: white; flex: 0.35; }
+
+        /* Summary Metric Cards Grid */
         .metrics-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -243,66 +455,6 @@
         .badge-bar { background: var(--badge-bar); color: var(--badge-bar-text); }
         .badge-kitchen { background: var(--badge-kitchen); color: var(--badge-kitchen-text); }
 
-        .admin-section {
-            display: none;
-            background: white;
-            border-radius: 12px;
-            padding: 16px;
-            border: 2px solid var(--primary-orange);
-            margin-bottom: 16px;
-        }
-
-        .admin-section.active {
-            display: block;
-        }
-
-        .admin-title {
-            font-size: 15px;
-            font-weight: 700;
-            margin-bottom: 12px;
-            color: #0f172a;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        textarea {
-            width: 100%;
-            height: 240px;
-            padding: 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-family: monospace;
-            font-size: 12px;
-            background-color: #0f172a;
-            color: #38bdf8;
-            outline: none;
-            resize: vertical;
-        }
-
-        .admin-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: 12px;
-            flex-wrap: wrap;
-        }
-
-        .btn-action {
-            flex: 1;
-            min-width: 120px;
-            padding: 10px;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 12px;
-            cursor: pointer;
-            text-align: center;
-        }
-
-        .btn-save { background-color: #10b981; color: white; }
-        .btn-extract { background-color: #3b82f6; color: white; }
-        .btn-reset { background-color: #ef4444; color: white; }
-
         .toast {
             position: fixed;
             bottom: 20px;
@@ -321,15 +473,6 @@
 </head>
 <body>
 
-    <div class="top-nav">
-        <button class="nav-btn">🏠 Menu</button>
-        <span class="nav-title">absen update</span>
-        <div style="display: flex; gap: 6px;">
-            <button class="nav-btn" onclick="location.reload()">🔄</button>
-            <button class="nav-btn">↗️</button>
-        </div>
-    </div>
-
     <div class="header-card">
         <div class="brand-info">
             <h1>⏱️ Scooter Operations</h1>
@@ -342,23 +485,62 @@
 
     <div class="container">
         <div class="status-bar">
-            <span>Waktu Server / Cek: <strong id="clockText">17.13.44</strong></span>
+            <span>Waktu Cek: <strong id="clockText">17.13.44</strong></span>
             <span id="dataStatus">Data: Ter-synchronize</span>
         </div>
 
         <div class="admin-section" id="adminPanel">
-            <div class="admin-title">
-                <span>📝 Admin JSON Draft Editor</span>
-                <span style="font-size: 11px; font-weight: normal; color: var(--text-muted);">Terpisah dari Panel User</span>
+            <div class="admin-header-tabs">
+                <span class="admin-title">📝 Admin Panel Edit Data</span>
+                <div class="tab-btn-group">
+                    <button class="tab-btn active" id="btnTabEasy" onclick="switchAdminTab('easy')">📱 Mode Form (Mudah)</button>
+                    <button class="tab-btn" id="btnTabRaw" onclick="switchAdminTab('raw')">💻 Mode JSON</button>
+                </div>
             </div>
-            <textarea id="jsonEditor" spellcheck="false"></textarea>
+
+            <!-- TAB 1: Easy Form Edit -->
+            <div id="tabEasyContent">
+                <!-- Tambah Karyawan Baru Form -->
+                <div class="add-emp-card">
+                    <div class="add-emp-title">➕ Tambah Karyawan Baru</div>
+                    <div class="add-emp-row">
+                        <input type="text" class="add-input" id="newEmpName" placeholder="Nama Karyawan (contoh: BUDI)">
+                        <select class="add-select" id="newEmpDivisi">
+                            <option value="BAR">BAR</option>
+                            <option value="KITCHEN">KITCHEN</option>
+                        </select>
+                        <button class="btn-add" onclick="addNewEmployee()">Tambah</button>
+                    </div>
+                </div>
+
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+                    Kelola Angka & Log Keterlambatan (Bisa koreksi jika 2x tercatat):
+                </div>
+                <div class="easy-karyawan-list" id="easyKaryawanList">
+                    <!-- Dynamic List Form Items -->
+                </div>
+            </div>
+
+            <!-- TAB 2: Raw Code JSON Editor -->
+            <div id="tabRawContent" style="display: none;">
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+                    Editor Kode Raw JSON (Untuk Admin Lanjutan):
+                </div>
+                <textarea class="code-editor" id="jsonEditor" spellcheck="false"></textarea>
+            </div>
+
+            <!-- Action Buttons -->
             <div class="admin-actions">
-                <button class="btn-action btn-save" onclick="saveDraftJson()">💾 Simpan Draf Admin</button>
-                <button class="btn-action btn-extract" onclick="extractToUserPanel()">⚡ Extract ke User Panel</button>
-                <button class="btn-action btn-reset" onclick="resetToDefault()">🔄 Reset Standard</button>
+                <button class="btn-action btn-save-apply" onclick="saveAndApplyChanges()">
+                    💾 Simpan & Perbarui Tampilan User
+                </button>
+                <button class="btn-action btn-reset" onclick="resetToDefault()">
+                    🔄 Reset
+                </button>
             </div>
         </div>
 
+        <!-- Summary Metrics -->
         <div class="metrics-grid">
             <div class="metric-card">
                 <div class="metric-label">Total Akumulasi Denda</div>
@@ -379,6 +561,7 @@
             </div>
         </div>
 
+        <!-- Filter Controls -->
         <div class="filter-card">
             <input type="text" class="search-input" id="searchInput" placeholder="🔍 Cari nama karyawan..." oninput="renderUserPanel()">
             <div class="select-group">
@@ -395,6 +578,7 @@
             </div>
         </div>
 
+        <!-- Data Table -->
         <div class="table-container">
             <table>
                 <thead>
@@ -710,38 +894,25 @@
     ]
   }
 ];
+        const KEY_STORE_DATA = "scooter_operations_data_v3";
 
-        const KEY_ADMIN_DRAFT = "scooter_admin_json_draft";
-        const KEY_USER_LIVE = "scooter_user_panel_live";
-
-        let currentAdminJson = null;
-        let currentUserData = null;
+        let appData = [];
+        let activeAdminTab = 'easy';
 
         function initApp() {
-            const savedAdmin = localStorage.getItem(KEY_ADMIN_DRAFT);
-            if (savedAdmin) {
+            const savedData = localStorage.getItem(KEY_STORE_DATA);
+            if (savedData) {
                 try {
-                    currentAdminJson = JSON.parse(savedAdmin);
+                    appData = JSON.parse(savedData);
                 } catch(e) {
-                    currentAdminJson = structuredClone(initialDefaultData);
+                    appData = structuredClone(initialDefaultData);
                 }
             } else {
-                currentAdminJson = structuredClone(initialDefaultData);
+                appData = structuredClone(initialDefaultData);
             }
 
-            const savedUser = localStorage.getItem(KEY_USER_LIVE);
-            if (savedUser) {
-                try {
-                    currentUserData = JSON.parse(savedUser);
-                } catch(e) {
-                    currentUserData = structuredClone(currentAdminJson);
-                }
-            } else {
-                currentUserData = structuredClone(currentAdminJson);
-            }
-
-            document.getElementById('jsonEditor').value = JSON.stringify(currentAdminJson, null, 2);
             renderUserPanel();
+            renderEasyForm();
             updateClock();
             setInterval(updateClock, 1000);
         }
@@ -755,66 +926,190 @@
             } else {
                 panel.classList.add('active');
                 btnText.textContent = "Tutup Admin";
-                document.getElementById('jsonEditor').value = JSON.stringify(currentAdminJson, null, 2);
+                renderEasyForm();
+                document.getElementById('jsonEditor').value = JSON.stringify(appData, null, 2);
             }
         }
 
-        function saveDraftJson() {
-            try {
-                const text = document.getElementById('jsonEditor').value;
-                const parsed = JSON.parse(text);
-                
-                currentAdminJson = structuredClone(parsed);
-                localStorage.setItem(KEY_ADMIN_DRAFT, JSON.stringify(currentAdminJson));
-                
-                showToast("✅ Draf Admin berhasil disimpan (Panel User belum berubah)");
-            } catch(e) {
-                alert("Syntax JSON Tidak Valid! Periksa tanda koma atau kurung quote.");
+        function switchAdminTab(tab) {
+            activeAdminTab = tab;
+            const easyContent = document.getElementById('tabEasyContent');
+            const rawContent = document.getElementById('tabRawContent');
+            const btnEasy = document.getElementById('btnTabEasy');
+            const btnRaw = document.getElementById('btnTabRaw');
+
+            if (tab === 'easy') {
+                easyContent.style.display = 'block';
+                rawContent.style.display = 'none';
+                btnEasy.classList.add('active');
+                btnRaw.classList.remove('active');
+                try {
+                    const rawVal = document.getElementById('jsonEditor').value;
+                    const parsed = JSON.parse(rawVal);
+                    if (Array.isArray(parsed)) appData = parsed;
+                } catch(e) {}
+                renderEasyForm();
+            } else {
+                easyContent.style.display = 'none';
+                rawContent.style.display = 'block';
+                btnEasy.classList.remove('active');
+                btnRaw.classList.add('active');
+                collectEasyFormData();
+                document.getElementById('jsonEditor').value = JSON.stringify(appData, null, 2);
             }
         }
 
-        function extractToUserPanel() {
-            try {
-                const text = document.getElementById('jsonEditor').value;
-                const parsed = JSON.parse(text);
+        // Tambah Karyawan Baru
+        function addNewEmployee() {
+            const nameInput = document.getElementById('newEmpName');
+            const divisiInput = document.getElementById('newEmpDivisi');
+            const nama = nameInput.value.trim().toUpperCase();
+            const divisi = divisiInput.value;
+
+            if (!nama) {
+                alert("Harap masukkan nama karyawan!");
+                return;
+            }
+
+            const maxId = appData.reduce((max, emp) => (emp.id > max ? emp.id : max), 0);
+            const newEmp = {
+                id: maxId + 1,
+                nama: nama,
+                divisi: divisi,
+                telat_menit: 0,
+                kejadian: 0,
+                denda: 0,
+                log: []
+            };
+
+            appData.unshift(newEmp); // Tambah di paling atas
+            nameInput.value = '';
+            renderEasyForm();
+            showToast(`✅ Karyawan ${nama} berhasil ditambahkan!`);
+        }
+
+        // Hapus Karyawan
+        function deleteEmployee(empId) {
+            const emp = appData.find(e => e.id === empId);
+            if (emp && confirm(`Apakah Anda yakin ingin menghapus karyawan "${emp.nama}"?`)) {
+                appData = appData.filter(e => e.id !== empId);
+                renderEasyForm();
+                showToast(`🗑️ Karyawan ${emp.nama} telah dihapus.`);
+            }
+        }
+
+        // Hapus Log Spesifik (Koreksi kesalahan terdouble)
+        function deleteLogItem(empId, logIndex) {
+            const emp = appData.find(e => e.id === empId);
+            if (emp && emp.log && emp.log[logIndex]) {
+                const deletedLog = emp.log.splice(logIndex, 1)[0];
                 
-                currentAdminJson = structuredClone(parsed);
-                localStorage.setItem(KEY_ADMIN_DRAFT, JSON.stringify(currentAdminJson));
+                // Recalculate kejadian & menit berdasarkan sisa log jika log ada
+                if (deletedLog.menit) {
+                    emp.telat_menit = Math.max(0, (emp.telat_menit || 0) - deletedLog.menit);
+                    emp.kejadian = Math.max(0, (emp.kejadian || 0) - 1);
+                    emp.denda = emp.telat_menit * 1000;
+                }
 
-                currentUserData = structuredClone(parsed);
-                localStorage.setItem(KEY_USER_LIVE, JSON.stringify(currentUserData));
+                renderEasyForm();
+                showToast(`🗑️ Catatan log telat ${deletedLog.tgl || ''} berhasil dihapus.`);
+            }
+        }
 
+        function renderEasyForm() {
+            const container = document.getElementById('easyKaryawanList');
+            container.innerHTML = '';
+
+            appData.forEach((emp, index) => {
+                const item = document.createElement('div');
+                item.className = 'easy-item';
+                const badgeClass = emp.divisi === 'BAR' ? 'badge-bar' : 'badge-kitchen';
+
+                let logHtml = '';
+                if (emp.log && emp.log.length > 0) {
+                    logHtml = `<div class="log-section">
+                        <div style="font-weight:700; color:#475569; margin-bottom:4px;">📜 Riwayat Log Absensi (${emp.log.length}):</div>`;
+                    emp.log.forEach((l, lIdx) => {
+                        logHtml += `
+                            <div class="log-item">
+                                <span>📅 ${l.tgl || '-'} • ${l.shift || '-'} • ⏱️ ${l.menit || 0} mnt (${l.jam || '-'})</span>
+                                <span class="btn-del-log" onclick="deleteLogItem(${emp.id}, ${lIdx})" title="Hapus log ganda">✖ Hapus Log</span>
+                            </div>
+                        `;
+                    });
+                    logHtml += `</div>`;
+                }
+
+                item.innerHTML = `
+                    <div class="easy-item-main">
+                        <div class="easy-name-box">
+                            <span>${emp.nama}</span> 
+                            <span class="badge-divisi ${badgeClass}">${emp.divisi}</span>
+                        </div>
+                        <div class="easy-inputs">
+                            <div style="text-align: center;">
+                                <span style="font-size: 9px; color: var(--text-muted); display: block;">Kejadian</span>
+                                <input type="number" class="input-num" id="easy_kejadian_${index}" value="${emp.kejadian || 0}" min="0">
+                            </div>
+                            <div style="text-align: center;">
+                                <span style="font-size: 9px; color: var(--text-muted); display: block;">Total Menit</span>
+                                <input type="number" class="input-num" id="easy_menit_${index}" value="${emp.telat_menit || 0}" min="0">
+                            </div>
+                            <button class="btn-delete-emp" onclick="deleteEmployee(${emp.id})">🗑️ Hapus</button>
+                        </div>
+                    </div>
+                    ${logHtml}
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function collectEasyFormData() {
+            appData.forEach((emp, index) => {
+                const kejInput = document.getElementById(`easy_kejadian_${index}`);
+                const mntInput = document.getElementById(`easy_menit_${index}`);
+                if (kejInput && mntInput) {
+                    emp.kejadian = parseInt(kejInput.value) || 0;
+                    emp.telat_menit = parseInt(mntInput.value) || 0;
+                    emp.denda = emp.telat_menit * 1000;
+                }
+            });
+        }
+
+        function saveAndApplyChanges() {
+            try {
+                if (activeAdminTab === 'easy') {
+                    collectEasyFormData();
+                } else {
+                    const rawVal = document.getElementById('jsonEditor').value;
+                    const parsed = JSON.parse(rawVal);
+                    if (!Array.isArray(parsed)) {
+                        alert("Format JSON harus berupa List Array Karyawan [ ... ]");
+                        return;
+                    }
+                    appData = parsed;
+                }
+
+                localStorage.setItem(KEY_STORE_DATA, JSON.stringify(appData));
                 renderUserPanel();
-                showToast("⚡ Sukses! Data berhasil di-extract ke Panel User");
+                showToast("✅ Berhasil disimpan & diperbarui di Panel User!");
             } catch(e) {
-                alert("Gagal Extract: Format JSON bermasalah!");
+                alert("Format JSON Error! Periksa kembali struktur angka atau tanda petik.");
             }
         }
 
         function resetToDefault() {
-            if (confirm("Apakah Anda yakin ingin mereset ke data awal pabrik?")) {
-                currentAdminJson = structuredClone(initialDefaultData);
-                currentUserData = structuredClone(initialDefaultData);
-                
-                localStorage.setItem(KEY_ADMIN_DRAFT, JSON.stringify(currentAdminJson));
-                localStorage.setItem(KEY_USER_LIVE, JSON.stringify(currentUserData));
-                
-                document.getElementById('jsonEditor').value = JSON.stringify(currentAdminJson, null, 2);
+            if (confirm("Reset seluruh data ke awal standar pabrik?")) {
+                appData = structuredClone(initialDefaultData);
+                localStorage.setItem(KEY_STORE_DATA, JSON.stringify(appData));
+                renderEasyForm();
+                document.getElementById('jsonEditor').value = JSON.stringify(appData, null, 2);
                 renderUserPanel();
-                showToast("🔄 Data berhasil di-reset ke default");
+                showToast("🔄 Data berhasil di-reset!");
             }
         }
 
-        function getEmployeeList(data) {
-            if (Array.isArray(data)) return data;
-            if (data && Array.isArray(data.karyawan)) return data.karyawan;
-            return [];
-        }
-
         function renderUserPanel() {
-            if (!currentUserData) return;
-
-            const list = getEmployeeList(currentUserData);
             const searchKey = document.getElementById('searchInput').value.toLowerCase();
             const divisiKey = document.getElementById('divisiFilter').value;
             const statusKey = document.getElementById('statusFilter').value;
@@ -825,7 +1120,7 @@
             let totalMenit = 0;
             let totalKejadian = 0;
 
-            const filteredList = list.filter(emp => {
+            const filteredList = appData.filter(emp => {
                 const name = emp.nama || '';
                 const divisi = emp.divisi || '';
                 const menit = emp.telat_menit !== undefined ? emp.telat_menit : (emp.totalMenit || 0);
@@ -860,13 +1155,12 @@
                 tbody.appendChild(tr);
             });
 
-            const tarif = (currentUserData.settings && currentUserData.settings.tarifPerMenit) ? currentUserData.settings.tarifPerMenit : 1000;
-            const totalDenda = totalMenit * tarif;
+            const totalDenda = totalMenit * 1000;
 
             document.getElementById('totalMenitText').textContent = `${totalMenit} Menit`;
             document.getElementById('totalKejadianText').textContent = `${totalKejadian} Kali`;
             document.getElementById('totalDendaText').textContent = `Rp ${totalDenda.toLocaleString('id-ID')}`;
-            document.getElementById('tarifDendaText').textContent = `Rp ${tarif.toLocaleString('id-ID')}/mnt`;
+            document.getElementById('tarifDendaText').textContent = `Rp 1.000/mnt`;
         }
 
         function updateClock() {

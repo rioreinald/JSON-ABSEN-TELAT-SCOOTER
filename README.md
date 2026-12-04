@@ -1,3 +1,6 @@
-# Scooter Operations - System JSON Update
+# Scooter Operations - Multi Edit & Log Management Update
 
-File ini berisi pembaruan data JSON 19 karyawan (Bar & Kitchen) beserta seluruh histori log absensi (Vicky, Rito, Aji, Mega, Feby, Zan, Gilang, Rehan, Nisa, Fadli, Riski, Sisi) untuk Scooter Operations.
+Fitur Baru:
+1. Tambah Karyawan Baru: Form khusus di Mode Admin untuk menambah staf baru ke divisi BAR/KITCHEN.
+2. Hapus Karyawan: Tombol Hapus per karyawan jika ada yang sudah tidak bekerja.
+3. Koreksi Log Ganda: Daftar log absensi kini menampilkan rincian tiap tanggal & shift. Jika tercatat 2x, cukup klik "Hapus Log" pada log ganda tersebut, dan total menit/kejadian akan berkurang otomatis.
