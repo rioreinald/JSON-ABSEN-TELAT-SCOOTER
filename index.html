@@ -99,7 +99,6 @@
             justify-content: space-between;
         }
 
-        /* Admin Section */
         .admin-section {
             display: none;
             background: white;
@@ -147,7 +146,6 @@
             align-items: center;
         }
 
-        /* Shift Config Grid */
         .shift-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -179,7 +177,6 @@
             color: #0f172a;
         }
 
-        /* Add Employee */
         .add-emp-row {
             display: flex;
             gap: 8px;
@@ -218,7 +215,6 @@
             cursor: pointer;
         }
 
-        /* Individual Selector */
         .selector-bar {
             display: flex;
             gap: 8px;
@@ -249,7 +245,6 @@
             cursor: pointer;
         }
 
-        /* Single Individual Card */
         .single-emp-card {
             background: #ffffff;
             border: 1px solid #cbd5e1;
@@ -323,7 +318,6 @@
             background: white;
         }
 
-        /* Quick Add Log Form */
         .quick-log-box {
             background: #fffbeb;
             border: 1px solid #fde68a;
@@ -367,7 +361,6 @@
             cursor: pointer;
         }
 
-        /* Log List */
         .log-section {
             background: #f1f5f9;
             padding: 10px;
@@ -429,7 +422,6 @@
         .btn-save-apply { background-color: var(--primary-green); color: white; }
         .btn-reset { background-color: #ef4444; color: white; flex: 0.35; }
 
-        /* Summary Metric Cards Grid */
         .metrics-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -592,7 +584,7 @@
         <div class="admin-section" id="adminPanel">
             <div class="admin-header-bar">
                 <span class="admin-title">📝 Admin Panel (Per 1 Individu)</span>
-                <span style="font-size: 11px; color: var(--text-muted);">Fokus 1 orang</span>
+                <span style="font-size: 11px; color: var(--text-muted);">Mode Form Saja</span>
             </div>
 
             <!-- 1. Pengaturan Dasar Shift -->
@@ -1007,8 +999,8 @@
   "SORE": "15:30"
 };
 
-        const KEY_STORE_DATA = "scooter_operations_data_v4";
-        const KEY_SHIFT_CONFIG = "scooter_shift_config_v1";
+        const KEY_STORE_DATA = "scooter_operations_data_v5";
+        const KEY_SHIFT_CONFIG = "scooter_shift_config_v2";
 
         let appData = [];
         let shiftConfig = structuredClone(defaultShift);
