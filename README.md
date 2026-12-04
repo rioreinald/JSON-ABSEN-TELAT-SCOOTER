@@ -1,6 +1,5 @@
-# Scooter Operations - Multi Edit & Log Management Update
+# Scooter Operations - Single Individual Admin & Shift Settings
 
-Fitur Baru:
-1. Tambah Karyawan Baru: Form khusus di Mode Admin untuk menambah staf baru ke divisi BAR/KITCHEN.
-2. Hapus Karyawan: Tombol Hapus per karyawan jika ada yang sudah tidak bekerja.
-3. Koreksi Log Ganda: Daftar log absensi kini menampilkan rincian tiap tanggal & shift. Jika tercatat 2x, cukup klik "Hapus Log" pada log ganda tersebut, dan total menit/kejadian akan berkurang otomatis.
+1. Mode JSON dihilangkan agar tampilan admin fokus ke form visual yang sederhana.
+2. Tampilan edit di Mode Admin kini difokuskan per 1 individu (pilih lewat dropdown atau tombol panah kiri/kanan), dilengkapi tambah log baru, hapus log ganda, ubah angka kejadian/menit, dan hapus karyawan.
+3. Ditambahkan Pengaturan Dasar Jam Shift (Shift Pagi & Shift Sore) yang tersimpan otomatis.

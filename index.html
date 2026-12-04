@@ -34,7 +34,7 @@
         body {
             background-color: var(--bg-main);
             color: var(--text-dark);
-            padding-bottom: 30px;
+            padding-bottom: 36px;
         }
 
         .header-card {
@@ -99,7 +99,7 @@
             justify-content: space-between;
         }
 
-        /* Admin Visual Form (Gaptek Friendly) */
+        /* Admin Section */
         .admin-section {
             display: none;
             background: white;
@@ -114,7 +114,7 @@
             display: block;
         }
 
-        .admin-header-tabs {
+        .admin-header-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -129,60 +129,77 @@
             color: #0f172a;
         }
 
-        .tab-btn-group {
-            display: flex;
-            gap: 6px;
-        }
-
-        .tab-btn {
-            background: #f1f5f9;
-            border: 1px solid var(--border-color);
-            padding: 6px 10px;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            color: var(--text-muted);
-        }
-
-        .tab-btn.active {
-            background: #0f172a;
-            color: white;
-            border-color: #0f172a;
-        }
-
-        /* Add Employee Card */
-        .add-emp-card {
+        .sub-card {
             background: #f8fafc;
-            border: 1px dashed var(--primary-blue);
+            border: 1px solid #e2e8f0;
             padding: 12px;
             border-radius: 8px;
             margin-bottom: 14px;
         }
 
-        .add-emp-title {
+        .sub-card-title {
             font-size: 12px;
             font-weight: 700;
             color: #1e293b;
             margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
+        /* Shift Config Grid */
+        .shift-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .shift-box {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 10px;
+        }
+
+        .shift-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .shift-time-input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* Add Employee */
         .add-emp-row {
             display: flex;
             gap: 8px;
+            flex-wrap: wrap;
         }
 
         .add-input {
             flex: 2;
+            min-width: 140px;
             padding: 8px 10px;
             border: 1px solid var(--border-color);
             border-radius: 6px;
             font-size: 13px;
             outline: none;
+            background: white;
         }
 
         .add-select {
             flex: 1;
+            min-width: 90px;
             padding: 8px;
             border: 1px solid var(--border-color);
             border-radius: 6px;
@@ -194,82 +211,168 @@
             background: var(--primary-blue);
             color: white;
             border: none;
-            padding: 8px 12px;
+            padding: 8px 14px;
             border-radius: 6px;
             font-weight: 700;
             font-size: 12px;
             cursor: pointer;
         }
 
-        /* Easy List Item */
-        .easy-karyawan-list {
-            max-height: 320px;
-            overflow-y: auto;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 8px;
-            background: #fafafa;
-            margin-bottom: 14px;
+        /* Individual Selector */
+        .selector-bar {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 10px;
         }
 
-        .easy-item {
-            background: white;
-            padding: 10px;
+        .individual-select {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1.5px solid var(--primary-blue);
             border-radius: 8px;
-            margin-bottom: 8px;
-            border: 1px solid #e2e8f0;
+            font-size: 13px;
+            font-weight: 700;
+            background: white;
+            color: #0f172a;
+            outline: none;
+        }
+
+        .nav-step-btn {
+            background: #e2e8f0;
+            color: #0f172a;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Single Individual Card */
+        .single-emp-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .single-emp-top {
             display: flex;
-            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 12px;
+        }
+
+        .emp-title-group {
+            display: flex;
+            align-items: center;
             gap: 8px;
         }
 
-        .easy-item-main {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .easy-name-box {
+        .emp-name-large {
+            font-size: 16px;
             font-weight: 700;
-            font-size: 13px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .easy-inputs {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-        }
-
-        .input-num {
-            width: 60px;
-            padding: 6px;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            font-size: 12px;
-            text-align: center;
-            font-weight: 600;
+            color: #0f172a;
         }
 
         .btn-delete-emp {
             background: #fee2e2;
             color: var(--danger-red);
             border: none;
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: 6px 10px;
+            border-radius: 6px;
             font-size: 11px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
         }
 
-        /* Log Details inside Easy Form */
-        .log-section {
-            background: #f1f5f9;
+        .stats-edit-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .stat-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 10px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            display: block;
+            font-weight: 600;
+        }
+
+        .input-num-full {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            background: white;
+        }
+
+        /* Quick Add Log Form */
+        .quick-log-box {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 12px;
+        }
+
+        .quick-log-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 8px;
+        }
+
+        .quick-log-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .mini-input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #fcd34d;
+            border-radius: 6px;
+            font-size: 12px;
+            background: white;
+        }
+
+        .btn-add-log {
+            width: 100%;
+            background: #d97706;
+            color: white;
+            border: none;
             padding: 8px;
             border-radius: 6px;
-            font-size: 11px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Log List */
+        .log-section {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
         }
 
         .log-item {
@@ -277,32 +380,29 @@
             justify-content: space-between;
             align-items: center;
             background: white;
-            padding: 4px 8px;
-            border-radius: 4px;
-            margin-top: 4px;
+            padding: 7px 10px;
+            border-radius: 6px;
+            margin-top: 6px;
             border: 1px solid #e2e8f0;
+            gap: 8px;
+        }
+
+        .log-text {
+            font-size: 11px;
+            color: #1f2937;
+            line-height: 1.4;
         }
 
         .btn-del-log {
+            background: #fee2e2;
             color: var(--danger-red);
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
             cursor: pointer;
             font-weight: 700;
-            font-size: 12px;
-            margin-left: 6px;
-        }
-
-        textarea.code-editor {
-            width: 100%;
-            height: 240px;
-            padding: 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-family: monospace;
-            font-size: 12px;
-            background-color: #0f172a;
-            color: #38bdf8;
-            outline: none;
-            resize: vertical;
+            font-size: 11px;
+            white-space: nowrap;
         }
 
         .admin-actions {
@@ -486,47 +586,55 @@
     <div class="container">
         <div class="status-bar">
             <span>Waktu Cek: <strong id="clockText">17.13.44</strong></span>
-            <span id="dataStatus">Data: Ter-synchronize</span>
+            <span id="dataStatus">Shift Pagi: <strong id="labelShiftPagi">07:30</strong> • Sore: <strong id="labelShiftSore">15:30</strong></span>
         </div>
 
         <div class="admin-section" id="adminPanel">
-            <div class="admin-header-tabs">
-                <span class="admin-title">📝 Admin Panel Edit Data</span>
-                <div class="tab-btn-group">
-                    <button class="tab-btn active" id="btnTabEasy" onclick="switchAdminTab('easy')">📱 Mode Form (Mudah)</button>
-                    <button class="tab-btn" id="btnTabRaw" onclick="switchAdminTab('raw')">💻 Mode JSON</button>
-                </div>
+            <div class="admin-header-bar">
+                <span class="admin-title">📝 Admin Panel (Per 1 Individu)</span>
+                <span style="font-size: 11px; color: var(--text-muted);">Fokus 1 orang</span>
             </div>
 
-            <!-- TAB 1: Easy Form Edit -->
-            <div id="tabEasyContent">
-                <!-- Tambah Karyawan Baru Form -->
-                <div class="add-emp-card">
-                    <div class="add-emp-title">➕ Tambah Karyawan Baru</div>
-                    <div class="add-emp-row">
-                        <input type="text" class="add-input" id="newEmpName" placeholder="Nama Karyawan (contoh: BUDI)">
-                        <select class="add-select" id="newEmpDivisi">
-                            <option value="BAR">BAR</option>
-                            <option value="KITCHEN">KITCHEN</option>
-                        </select>
-                        <button class="btn-add" onclick="addNewEmployee()">Tambah</button>
+            <!-- 1. Pengaturan Dasar Shift -->
+            <div class="sub-card">
+                <div class="sub-card-title">
+                    <span>🕒 Pengaturan Dasar Jam Shift</span>
+                    <span style="font-size: 10px; color: var(--text-muted);">Jam masuk acuan</span>
+                </div>
+                <div class="shift-grid">
+                    <div class="shift-box">
+                        <label class="shift-label" for="shiftPagiInput">SHIFT PAGI</label>
+                        <input type="time" class="shift-time-input" id="shiftPagiInput" onchange="updateShiftConfig()">
+                    </div>
+                    <div class="shift-box">
+                        <label class="shift-label" for="shiftSoreInput">SHIFT SORE</label>
+                        <input type="time" class="shift-time-input" id="shiftSoreInput" onchange="updateShiftConfig()">
                     </div>
                 </div>
+            </div>
 
-                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
-                    Kelola Angka & Log Keterlambatan (Bisa koreksi jika 2x tercatat):
-                </div>
-                <div class="easy-karyawan-list" id="easyKaryawanList">
-                    <!-- Dynamic List Form Items -->
+            <!-- 2. Tambah Karyawan Baru -->
+            <div class="sub-card">
+                <div class="sub-card-title">➕ Tambah Karyawan Baru</div>
+                <div class="add-emp-row">
+                    <input type="text" class="add-input" id="newEmpName" placeholder="Nama karyawan...">
+                    <select class="add-select" id="newEmpDivisi">
+                        <option value="BAR">BAR</option>
+                        <option value="KITCHEN">KITCHEN</option>
+                    </select>
+                    <button class="btn-add" onclick="addNewEmployee()">Tambah</button>
                 </div>
             </div>
 
-            <!-- TAB 2: Raw Code JSON Editor -->
-            <div id="tabRawContent" style="display: none;">
-                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
-                    Editor Kode Raw JSON (Untuk Admin Lanjutan):
+            <!-- 3. Pilih & Edit 1 Individu -->
+            <div class="sub-card" style="margin-bottom: 8px;">
+                <div class="sub-card-title">👤 Pilih Karyawan (Tampilan 1 Individu)</div>
+                <div class="selector-bar">
+                    <button class="nav-step-btn" onclick="stepEmployee(-1)">◀</button>
+                    <select class="individual-select" id="individualSelect" onchange="onSelectIndividual()"></select>
+                    <button class="nav-step-btn" onclick="stepEmployee(1)">▶</button>
                 </div>
-                <textarea class="code-editor" id="jsonEditor" spellcheck="false"></textarea>
+                <div id="singleEmployeeEditor"></div>
             </div>
 
             <!-- Action Buttons -->
@@ -894,12 +1002,28 @@
     ]
   }
 ];
-        const KEY_STORE_DATA = "scooter_operations_data_v3";
+        const defaultShift = {
+  "PAGI": "07:30",
+  "SORE": "15:30"
+};
+
+        const KEY_STORE_DATA = "scooter_operations_data_v4";
+        const KEY_SHIFT_CONFIG = "scooter_shift_config_v1";
 
         let appData = [];
-        let activeAdminTab = 'easy';
+        let shiftConfig = structuredClone(defaultShift);
+        let selectedEmpId = null;
 
         function initApp() {
+            const savedShift = localStorage.getItem(KEY_SHIFT_CONFIG);
+            if (savedShift) {
+                try {
+                    shiftConfig = { ...structuredClone(defaultShift), ...JSON.parse(savedShift) };
+                } catch(e) {
+                    shiftConfig = structuredClone(defaultShift);
+                }
+            }
+
             const savedData = localStorage.getItem(KEY_STORE_DATA);
             if (savedData) {
                 try {
@@ -911,10 +1035,33 @@
                 appData = structuredClone(initialDefaultData);
             }
 
+            if (appData.length > 0) {
+                selectedEmpId = appData[0].id;
+            }
+
+            syncShiftInputs();
             renderUserPanel();
-            renderEasyForm();
+            renderIndividualSelector();
+            renderSingleEmployeeEditor();
             updateClock();
             setInterval(updateClock, 1000);
+        }
+
+        function syncShiftInputs() {
+            document.getElementById('shiftPagiInput').value = shiftConfig.PAGI || "07:30";
+            document.getElementById('shiftSoreInput').value = shiftConfig.SORE || "15:30";
+            document.getElementById('labelShiftPagi').textContent = shiftConfig.PAGI || "07:30";
+            document.getElementById('labelShiftSore').textContent = shiftConfig.SORE || "15:30";
+        }
+
+        function updateShiftConfig() {
+            shiftConfig.PAGI = document.getElementById('shiftPagiInput').value || "07:30";
+            shiftConfig.SORE = document.getElementById('shiftSoreInput').value || "15:30";
+            document.getElementById('labelShiftPagi').textContent = shiftConfig.PAGI;
+            document.getElementById('labelShiftSore').textContent = shiftConfig.SORE;
+            localStorage.setItem(KEY_SHIFT_CONFIG, JSON.stringify(shiftConfig));
+            renderSingleEmployeeEditor();
+            showToast("🕒 Jam dasar shift diperbarui");
         }
 
         function toggleAdminMode() {
@@ -926,41 +1073,180 @@
             } else {
                 panel.classList.add('active');
                 btnText.textContent = "Tutup Admin";
-                renderEasyForm();
-                document.getElementById('jsonEditor').value = JSON.stringify(appData, null, 2);
+                renderIndividualSelector();
+                renderSingleEmployeeEditor();
             }
         }
 
-        function switchAdminTab(tab) {
-            activeAdminTab = tab;
-            const easyContent = document.getElementById('tabEasyContent');
-            const rawContent = document.getElementById('tabRawContent');
-            const btnEasy = document.getElementById('btnTabEasy');
-            const btnRaw = document.getElementById('btnTabRaw');
+        function renderIndividualSelector() {
+            const select = document.getElementById('individualSelect');
+            select.innerHTML = '';
 
-            if (tab === 'easy') {
-                easyContent.style.display = 'block';
-                rawContent.style.display = 'none';
-                btnEasy.classList.add('active');
-                btnRaw.classList.remove('active');
-                try {
-                    const rawVal = document.getElementById('jsonEditor').value;
-                    const parsed = JSON.parse(rawVal);
-                    if (Array.isArray(parsed)) appData = parsed;
-                } catch(e) {}
-                renderEasyForm();
+            if (appData.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = 'Belum ada karyawan';
+                select.appendChild(opt);
+                selectedEmpId = null;
+                return;
+            }
+
+            if (!appData.some(e => e.id === selectedEmpId)) {
+                selectedEmpId = appData[0].id;
+            }
+
+            appData.forEach(emp => {
+                const opt = document.createElement('option');
+                opt.value = emp.id;
+                opt.textContent = `${emp.nama} (${emp.divisi})`;
+                if (emp.id === selectedEmpId) opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        function onSelectIndividual() {
+            commitCurrentIndividualFields();
+            const val = parseInt(document.getElementById('individualSelect').value);
+            if (!isNaN(val)) {
+                selectedEmpId = val;
+                renderSingleEmployeeEditor();
+            }
+        }
+
+        function stepEmployee(delta) {
+            if (appData.length === 0) return;
+            commitCurrentIndividualFields();
+            const idx = appData.findIndex(e => e.id === selectedEmpId);
+            const safeIdx = idx === -1 ? 0 : idx;
+            const nextIdx = (safeIdx + delta + appData.length) % appData.length;
+            selectedEmpId = appData[nextIdx].id;
+            renderIndividualSelector();
+            renderSingleEmployeeEditor();
+        }
+
+        function commitCurrentIndividualFields() {
+            if (selectedEmpId === null) return;
+            const emp = appData.find(e => e.id === selectedEmpId);
+            if (!emp) return;
+
+            const kejEl = document.getElementById('single_kejadian');
+            const mntEl = document.getElementById('single_menit');
+            if (kejEl && mntEl) {
+                emp.kejadian = Math.max(0, parseInt(kejEl.value) || 0);
+                emp.telat_menit = Math.max(0, parseInt(mntEl.value) || 0);
+                emp.denda = emp.telat_menit * 1000;
+            }
+        }
+
+        function renderSingleEmployeeEditor() {
+            const container = document.getElementById('singleEmployeeEditor');
+            if (selectedEmpId === null || appData.length === 0) {
+                container.innerHTML = `<div style="font-size:12px; color:var(--text-muted); padding:8px;">Silakan tambah karyawan baru di atas.</div>`;
+                return;
+            }
+
+            const emp = appData.find(e => e.id === selectedEmpId);
+            if (!emp) return;
+
+            if (!Array.isArray(emp.log)) emp.log = [];
+            const badgeClass = emp.divisi === 'BAR' ? 'badge-bar' : 'badge-kitchen';
+
+            let logHtml = `<div class="log-section">
+                <div style="font-weight:700; color:#475569;">📜 Riwayat Log Telat (${emp.log.length}):</div>`;
+
+            if (emp.log.length === 0) {
+                logHtml += `<div style="font-size:11px; color:var(--text-muted); margin-top:6px;">Tidak ada catatan log telat.</div>`;
             } else {
-                easyContent.style.display = 'none';
-                rawContent.style.display = 'block';
-                btnEasy.classList.remove('active');
-                btnRaw.classList.add('active');
-                collectEasyFormData();
-                document.getElementById('jsonEditor').value = JSON.stringify(appData, null, 2);
+                emp.log.forEach((l, lIdx) => {
+                    const acuan = l.jam_jadwal_acuan ? ` • acuan ${l.jam_jadwal_acuan}` : '';
+                    logHtml += `
+                        <div class="log-item">
+                            <div class="log-text">
+                                <strong>${l.tgl || '-'}</strong> • ${l.shift || '-'} • <strong>${l.menit || 0} mnt</strong> (jam ${l.jam || '-'}${acuan})
+                            </div>
+                            <button class="btn-del-log" onclick="deleteLogItem(${emp.id}, ${lIdx})">✖ Hapus</button>
+                        </div>
+                    `;
+                });
             }
+            logHtml += `</div>`;
+
+            container.innerHTML = `
+                <div class="single-emp-card">
+                    <div class="single-emp-top">
+                        <div class="emp-title-group">
+                            <span class="emp-name-large">${emp.nama}</span>
+                            <span class="badge-divisi ${badgeClass}">${emp.divisi}</span>
+                        </div>
+                        <button class="btn-delete-emp" onclick="deleteEmployee(${emp.id})">🗑️ Hapus Karyawan</button>
+                    </div>
+
+                    <div class="stats-edit-row">
+                        <div class="stat-box">
+                            <label class="stat-label" for="single_kejadian">Jumlah Kejadian</label>
+                            <input type="number" class="input-num-full" id="single_kejadian" value="${emp.kejadian || 0}" min="0">
+                        </div>
+                        <div class="stat-box">
+                            <label class="stat-label" for="single_menit">Total Menit Telat</label>
+                            <input type="number" class="input-num-full" id="single_menit" value="${emp.telat_menit || 0}" min="0">
+                        </div>
+                    </div>
+
+                    <div class="quick-log-box">
+                        <div class="quick-log-title">⚡ Catat Telat Baru (Acuan Pagi: ${shiftConfig.PAGI} | Sore: ${shiftConfig.SORE})</div>
+                        <div class="quick-log-grid">
+                            <input type="date" class="mini-input" id="log_tgl" value="2026-12-04">
+                            <select class="mini-input" id="log_shift">
+                                <option value="PAGI">PAGI (${shiftConfig.PAGI})</option>
+                                <option value="SORE">SORE (${shiftConfig.SORE})</option>
+                            </select>
+                            <input type="number" class="mini-input" id="log_menit" placeholder="Menit telat" min="1">
+                            <input type="time" class="mini-input" id="log_jam" value="07:45">
+                        </div>
+                        <button class="btn-add-log" onclick="addLogToEmployee(${emp.id})">+ Tambah Catatan Log</button>
+                    </div>
+
+                    ${logHtml}
+                </div>
+            `;
         }
 
-        // Tambah Karyawan Baru
+        function addLogToEmployee(empId) {
+            commitCurrentIndividualFields();
+            const emp = appData.find(e => e.id === empId);
+            if (!emp) return;
+
+            const tgl = document.getElementById('log_tgl').value || "2026-12-04";
+            const shift = document.getElementById('log_shift').value || "PAGI";
+            const menit = parseInt(document.getElementById('log_menit').value) || 0;
+            const jam = document.getElementById('log_jam').value || "";
+
+            if (menit <= 0) {
+                alert("Masukkan jumlah menit telat lebih dari 0.");
+                return;
+            }
+
+            if (!Array.isArray(emp.log)) emp.log = [];
+            const acuan = shift === "SORE" ? shiftConfig.SORE : shiftConfig.PAGI;
+
+            emp.log.push({
+                tgl: tgl,
+                shift: shift,
+                menit: menit,
+                jam: jam,
+                jam_jadwal_acuan: acuan
+            });
+
+            emp.kejadian = (parseInt(emp.kejadian) || 0) + 1;
+            emp.telat_menit = (parseInt(emp.telat_menit) || 0) + menit;
+            emp.denda = emp.telat_menit * 1000;
+
+            renderSingleEmployeeEditor();
+            showToast(`➕ Log ${menit} menit ditambahkan untuk ${emp.nama}`);
+        }
+
         function addNewEmployee() {
+            commitCurrentIndividualFields();
             const nameInput = document.getElementById('newEmpName');
             const divisiInput = document.getElementById('newEmpDivisi');
             const nama = nameInput.value.trim().toUpperCase();
@@ -982,128 +1268,59 @@
                 log: []
             };
 
-            appData.unshift(newEmp); // Tambah di paling atas
+            appData.unshift(newEmp);
+            selectedEmpId = newEmp.id;
             nameInput.value = '';
-            renderEasyForm();
-            showToast(`✅ Karyawan ${nama} berhasil ditambahkan!`);
+            renderIndividualSelector();
+            renderSingleEmployeeEditor();
+            showToast(`✅ Karyawan ${nama} ditambahkan`);
         }
 
-        // Hapus Karyawan
         function deleteEmployee(empId) {
             const emp = appData.find(e => e.id === empId);
-            if (emp && confirm(`Apakah Anda yakin ingin menghapus karyawan "${emp.nama}"?`)) {
+            if (!emp) return;
+            if (confirm(`Hapus karyawan "${emp.nama}"?`)) {
                 appData = appData.filter(e => e.id !== empId);
-                renderEasyForm();
-                showToast(`🗑️ Karyawan ${emp.nama} telah dihapus.`);
+                selectedEmpId = appData.length > 0 ? appData[0].id : null;
+                renderIndividualSelector();
+                renderSingleEmployeeEditor();
+                showToast(`🗑️ Karyawan ${emp.nama} dihapus`);
             }
         }
 
-        // Hapus Log Spesifik (Koreksi kesalahan terdouble)
         function deleteLogItem(empId, logIndex) {
+            commitCurrentIndividualFields();
             const emp = appData.find(e => e.id === empId);
             if (emp && emp.log && emp.log[logIndex]) {
                 const deletedLog = emp.log.splice(logIndex, 1)[0];
-                
-                // Recalculate kejadian & menit berdasarkan sisa log jika log ada
                 if (deletedLog.menit) {
-                    emp.telat_menit = Math.max(0, (emp.telat_menit || 0) - deletedLog.menit);
-                    emp.kejadian = Math.max(0, (emp.kejadian || 0) - 1);
+                    emp.telat_menit = Math.max(0, (parseInt(emp.telat_menit) || 0) - (parseInt(deletedLog.menit) || 0));
+                    emp.kejadian = Math.max(0, (parseInt(emp.kejadian) || 0) - 1);
                     emp.denda = emp.telat_menit * 1000;
                 }
-
-                renderEasyForm();
-                showToast(`🗑️ Catatan log telat ${deletedLog.tgl || ''} berhasil dihapus.`);
+                renderSingleEmployeeEditor();
+                showToast(`🗑️ Catatan log ${deletedLog.tgl || ''} dihapus`);
             }
-        }
-
-        function renderEasyForm() {
-            const container = document.getElementById('easyKaryawanList');
-            container.innerHTML = '';
-
-            appData.forEach((emp, index) => {
-                const item = document.createElement('div');
-                item.className = 'easy-item';
-                const badgeClass = emp.divisi === 'BAR' ? 'badge-bar' : 'badge-kitchen';
-
-                let logHtml = '';
-                if (emp.log && emp.log.length > 0) {
-                    logHtml = `<div class="log-section">
-                        <div style="font-weight:700; color:#475569; margin-bottom:4px;">📜 Riwayat Log Absensi (${emp.log.length}):</div>`;
-                    emp.log.forEach((l, lIdx) => {
-                        logHtml += `
-                            <div class="log-item">
-                                <span>📅 ${l.tgl || '-'} • ${l.shift || '-'} • ⏱️ ${l.menit || 0} mnt (${l.jam || '-'})</span>
-                                <span class="btn-del-log" onclick="deleteLogItem(${emp.id}, ${lIdx})" title="Hapus log ganda">✖ Hapus Log</span>
-                            </div>
-                        `;
-                    });
-                    logHtml += `</div>`;
-                }
-
-                item.innerHTML = `
-                    <div class="easy-item-main">
-                        <div class="easy-name-box">
-                            <span>${emp.nama}</span> 
-                            <span class="badge-divisi ${badgeClass}">${emp.divisi}</span>
-                        </div>
-                        <div class="easy-inputs">
-                            <div style="text-align: center;">
-                                <span style="font-size: 9px; color: var(--text-muted); display: block;">Kejadian</span>
-                                <input type="number" class="input-num" id="easy_kejadian_${index}" value="${emp.kejadian || 0}" min="0">
-                            </div>
-                            <div style="text-align: center;">
-                                <span style="font-size: 9px; color: var(--text-muted); display: block;">Total Menit</span>
-                                <input type="number" class="input-num" id="easy_menit_${index}" value="${emp.telat_menit || 0}" min="0">
-                            </div>
-                            <button class="btn-delete-emp" onclick="deleteEmployee(${emp.id})">🗑️ Hapus</button>
-                        </div>
-                    </div>
-                    ${logHtml}
-                `;
-                container.appendChild(item);
-            });
-        }
-
-        function collectEasyFormData() {
-            appData.forEach((emp, index) => {
-                const kejInput = document.getElementById(`easy_kejadian_${index}`);
-                const mntInput = document.getElementById(`easy_menit_${index}`);
-                if (kejInput && mntInput) {
-                    emp.kejadian = parseInt(kejInput.value) || 0;
-                    emp.telat_menit = parseInt(mntInput.value) || 0;
-                    emp.denda = emp.telat_menit * 1000;
-                }
-            });
         }
 
         function saveAndApplyChanges() {
-            try {
-                if (activeAdminTab === 'easy') {
-                    collectEasyFormData();
-                } else {
-                    const rawVal = document.getElementById('jsonEditor').value;
-                    const parsed = JSON.parse(rawVal);
-                    if (!Array.isArray(parsed)) {
-                        alert("Format JSON harus berupa List Array Karyawan [ ... ]");
-                        return;
-                    }
-                    appData = parsed;
-                }
-
-                localStorage.setItem(KEY_STORE_DATA, JSON.stringify(appData));
-                renderUserPanel();
-                showToast("✅ Berhasil disimpan & diperbarui di Panel User!");
-            } catch(e) {
-                alert("Format JSON Error! Periksa kembali struktur angka atau tanda petik.");
-            }
+            commitCurrentIndividualFields();
+            updateShiftConfig();
+            localStorage.setItem(KEY_STORE_DATA, JSON.stringify(appData));
+            renderUserPanel();
+            showToast("✅ Tersimpan & tampilan user diperbarui!");
         }
 
         function resetToDefault() {
-            if (confirm("Reset seluruh data ke awal standar pabrik?")) {
+            if (confirm("Reset seluruh data & pengaturan shift ke awal?")) {
                 appData = structuredClone(initialDefaultData);
+                shiftConfig = structuredClone(defaultShift);
+                selectedEmpId = appData.length > 0 ? appData[0].id : null;
                 localStorage.setItem(KEY_STORE_DATA, JSON.stringify(appData));
-                renderEasyForm();
-                document.getElementById('jsonEditor').value = JSON.stringify(appData, null, 2);
+                localStorage.setItem(KEY_SHIFT_CONFIG, JSON.stringify(shiftConfig));
+                syncShiftInputs();
+                renderIndividualSelector();
+                renderSingleEmployeeEditor();
                 renderUserPanel();
                 showToast("🔄 Data berhasil di-reset!");
             }
