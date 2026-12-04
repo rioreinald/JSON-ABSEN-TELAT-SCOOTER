@@ -1830,11 +1830,19 @@
             ws["!sheetViews"] = [{ showGridLines: true }];
         }
 
+        function setCellStyle(ws, cellRef, styleIdx, numFmtId) {
+            if (!ws[cellRef]) return;
+            ws[cellRef]._styleIdx = styleIdx;
+            if (numFmtId) {
+                ws[cellRef]._numFmtId = numFmtId;
+            }
+        }
+
         function buildRecapWorksheet(rows) {
             const aoa = [
-                ["SCOOTER OPERATIONS - REKAPITULASI BULANAN KETERLAMBATAN & DENDA"],
-                ["Periode: Desember 2026", `Tarif: Rp ${TARIF_PER_MENIT}/mnt (Max Rp ${MAX_DENDA_HARIAN.toLocaleString('id-ID')}/hari)`, `Acuan Shift: Pagi ${shiftConfig.PAGI} | Sore ${shiftConfig.SORE}`],
-                [],
+                ["SCOOTER OPERATIONS - REKAPITULASI BULANAN KETERLAMBATAN & DENDA", "", "", "", "", "", ""],
+                ["Periode: Desember 2026", `Tarif: Rp ${TARIF_PER_MENIT.toLocaleString('id-ID')}/mnt (Max Rp ${MAX_DENDA_HARIAN.toLocaleString('id-ID')}/hari)`, "", `Acuan Shift: Pagi ${shiftConfig.PAGI} | Sore ${shiftConfig.SORE}`, "", "", ""],
+                ["", "", "", "", "", "", ""],
                 ["NO", "NAMA KARYAWAN", "DIVISI", "FREKUENSI TELAT", "TOTAL MENIT", "POTONGAN DENDA (RP)", "STATUS"]
             ];
 
@@ -1853,6 +1861,7 @@
             });
 
             const lastRow = startRow + Math.max(rows.length - 1, 0);
+            const totalRowIdx = lastRow + 1;
 
             if (rows.length > 0) {
                 aoa.push([
@@ -1867,15 +1876,71 @@
             }
 
             const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws["!merges"] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
+                { s: { r: 1, c: 1 }, e: { r: 1, c: 2 } },
+                { s: { r: 1, c: 3 }, e: { r: 1, c: 6 } }
+            ];
             ws["!cols"] = [
-                { wch: 6 },
-                { wch: 20 },
-                { wch: 12 },
+                { wch: 7 },
+                { wch: 22 },
+                { wch: 13 },
                 { wch: 18 },
                 { wch: 15 },
-                { wch: 20 },
-                { wch: 16 }
+                { wch: 22 },
+                { wch: 17 }
             ];
+            ws["!rows"] = [
+                { hpt: 28 },
+                { hpt: 20 },
+                { hpt: 8 },
+                { hpt: 24 }
+            ];
+            for (let r = 4; r < aoa.length; r++) {
+                ws["!rows"][r] = { hpt: (r + 1 === totalRowIdx) ? 24 : 20 };
+            }
+
+            const cols = ["A", "B", "C", "D", "E", "F", "G"];
+            // Banner & subtitle
+            cols.forEach((c) => {
+                setCellStyle(ws, `${c}1`, 1);
+                setCellStyle(ws, `${c}2`, 2);
+            });
+            // Table header (row 4)
+            cols.forEach((c, idx) => {
+                setCellStyle(ws, `${c}4`, idx >= 3 && idx <= 5 ? 4 : 3);
+            });
+
+            // Data rows
+            rows.forEach((emp, idx) => {
+                const r = startRow + idx;
+                const isEven = idx % 2 === 1;
+                const isLate = emp.telat_menit > 0;
+                const baseStyle = isEven ? 6 : 5;
+                const centerStyle = isEven ? 8 : 7;
+                const rightNumStyle = isEven ? 10 : 9;
+                const currencyStyle = isEven ? 12 : 11;
+
+                setCellStyle(ws, `A${r}`, centerStyle, 3);
+                setCellStyle(ws, `B${r}`, baseStyle);
+                setCellStyle(ws, `C${r}`, centerStyle);
+                setCellStyle(ws, `D${r}`, rightNumStyle, 3);
+                setCellStyle(ws, `E${r}`, rightNumStyle, 3);
+                setCellStyle(ws, `F${r}`, currencyStyle, 4);
+                setCellStyle(ws, `G${r}`, isLate ? 15 : 14);
+            });
+
+            // Total row
+            if (rows.length > 0) {
+                setCellStyle(ws, `A${totalRowIdx}`, 13);
+                setCellStyle(ws, `B${totalRowIdx}`, 13);
+                setCellStyle(ws, `C${totalRowIdx}`, 13);
+                setCellStyle(ws, `D${totalRowIdx}`, 16, 3);
+                setCellStyle(ws, `E${totalRowIdx}`, 16, 3);
+                setCellStyle(ws, `F${totalRowIdx}`, 17, 4);
+                setCellStyle(ws, `G${totalRowIdx}`, 13);
+            }
+
             configureOnePagePrint(ws);
             return ws;
         }
@@ -1883,13 +1948,13 @@
         function buildIndividualSlipWorksheet(emp) {
             const logs = Array.isArray(emp.log) && emp.log.length > 0 ? emp.log : [];
             const aoa = [
-                ["SLIP POTONGAN KETERLAMBATAN INDIVIDUAL (1 LEMBAR)"],
-                ["Periode: Desember 2026", `Shift Pagi: ${shiftConfig.PAGI} | Sore: ${shiftConfig.SORE}`],
-                [],
-                ["NAMA KARYAWAN", emp.nama, "DIVISI", emp.divisi],
-                ["FREKUENSI TELAT", emp.kejadian, "TOTAL MENIT", emp.telat_menit],
-                ["TARIF / MENIT", TARIF_PER_MENIT, "TOTAL POTONGAN (RP)", { f: "D5*1000" }],
-                [],
+                ["SLIP POTONGAN KETERLAMBATAN INDIVIDUAL (1 LEMBAR)", "", "", "", "", ""],
+                ["Periode: Desember 2026", "", "", `Shift Pagi: ${shiftConfig.PAGI} | Sore: ${shiftConfig.SORE}`, "", ""],
+                ["", "", "", "", "", ""],
+                ["NAMA KARYAWAN", emp.nama, "", "DIVISI", emp.divisi, ""],
+                ["FREKUENSI TELAT", emp.kejadian, "", "TOTAL MENIT", emp.telat_menit, ""],
+                ["TARIF / MENIT", TARIF_PER_MENIT, "", "TOTAL POTONGAN (RP)", { f: "E5*B6" }, ""],
+                ["", "", "", "", "", ""],
                 ["NO", "TANGGAL", "SHIFT", "JAM MASUK", "MENIT TELAT", "POTONGAN LOG (RP)"]
             ];
 
@@ -1911,6 +1976,7 @@
             }
 
             const logEnd = logStart + Math.max(logs.length - 1, 0);
+            const logTotalRow = logEnd + 1;
             aoa.push([
                 "",
                 "JUMLAH RINCIAN LOG",
@@ -1921,19 +1987,285 @@
             ]);
 
             const ws = XLSX.utils.aoa_to_sheet(aoa);
-            ws["!cols"] = [
-                { wch: 6 },
-                { wch: 15 },
-                { wch: 12 },
-                { wch: 14 },
-                { wch: 15 },
-                { wch: 20 }
+            ws["!merges"] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 2 } },
+                { s: { r: 1, c: 3 }, e: { r: 1, c: 5 } },
+                { s: { r: 3, c: 1 }, e: { r: 3, c: 2 } },
+                { s: { r: 3, c: 4 }, e: { r: 3, c: 5 } },
+                { s: { r: 4, c: 1 }, e: { r: 4, c: 2 } },
+                { s: { r: 4, c: 4 }, e: { r: 4, c: 5 } },
+                { s: { r: 5, c: 4 }, e: { r: 5, c: 5 } }
             ];
+            ws["!cols"] = [
+                { wch: 7 },
+                { wch: 18 },
+                { wch: 13 },
+                { wch: 14 },
+                { wch: 16 },
+                { wch: 22 }
+            ];
+            ws["!rows"] = [
+                { hpt: 28 },
+                { hpt: 20 },
+                { hpt: 8 },
+                { hpt: 21 },
+                { hpt: 21 },
+                { hpt: 22 },
+                { hpt: 8 },
+                { hpt: 24 }
+            ];
+            for (let r = 8; r < aoa.length; r++) {
+                ws["!rows"][r] = { hpt: (r + 1 === logTotalRow) ? 24 : 20 };
+            }
+
+            const cols6 = ["A", "B", "C", "D", "E", "F"];
+            cols6.forEach((c) => {
+                setCellStyle(ws, `${c}1`, 1);
+                setCellStyle(ws, `${c}2`, 2);
+            });
+
+            // Info summary block (rows 4..6)
+            [4, 5, 6].forEach((r) => {
+                setCellStyle(ws, `A${r}`, 18);
+                setCellStyle(ws, `B${r}`, r === 6 ? 11 : 5, r === 6 ? 4 : undefined);
+                setCellStyle(ws, `C${r}`, r === 6 ? 11 : 5, r === 6 ? 4 : undefined);
+                setCellStyle(ws, `D${r}`, 18);
+                setCellStyle(ws, `E${r}`, r === 6 ? 17 : 9, r === 6 ? 4 : 3);
+                setCellStyle(ws, `F${r}`, r === 6 ? 17 : 9, r === 6 ? 4 : 3);
+            });
+
+            // Log table header (row 8)
+            cols6.forEach((c, idx) => {
+                setCellStyle(ws, `${c}8`, idx >= 4 ? 4 : 3);
+            });
+
+            // Log rows
+            const numLogRows = Math.max(logs.length, 1);
+            for (let i = 0; i < numLogRows; i++) {
+                const r = logStart + i;
+                const isEven = i % 2 === 1;
+                setCellStyle(ws, `A${r}`, isEven ? 8 : 7, 3);
+                setCellStyle(ws, `B${r}`, isEven ? 8 : 7);
+                setCellStyle(ws, `C${r}`, isEven ? 8 : 7);
+                setCellStyle(ws, `D${r}`, isEven ? 8 : 7);
+                setCellStyle(ws, `E${r}`, isEven ? 10 : 9, 3);
+                setCellStyle(ws, `F${r}`, isEven ? 12 : 11, 4);
+            }
+
+            // Log total row
+            setCellStyle(ws, `A${logTotalRow}`, 13);
+            setCellStyle(ws, `B${logTotalRow}`, 13);
+            setCellStyle(ws, `C${logTotalRow}`, 13);
+            setCellStyle(ws, `D${logTotalRow}`, 13);
+            setCellStyle(ws, `E${logTotalRow}`, 16, 3);
+            setCellStyle(ws, `F${logTotalRow}`, 17, 4);
+
             configureOnePagePrint(ws);
             return ws;
         }
 
-        function exportFullExcelWorkbook() {
+        function buildStyledStylesXml() {
+            return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="2">
+    <numFmt numFmtId="164" formatCode="#,##0"/>
+    <numFmt numFmtId="165" formatCode="&quot;Rp &quot;#,##0"/>
+  </numFmts>
+  <fonts count="7">
+    <font><sz val="11"/><name val="Calibri"/><color theme="1"/></font>
+    <font><sz val="13"/><b val="1"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font>
+    <font><sz val="10"/><i val="1"/><name val="Calibri"/><color rgb="FF334155"/></font>
+    <font><sz val="10"/><b val="1"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font>
+    <font><sz val="10"/><b val="1"/><name val="Calibri"/><color rgb="FF0F172A"/></font>
+    <font><sz val="10"/><b val="1"/><name val="Calibri"/><color rgb="FFB91C1C"/></font>
+    <font><sz val="10"/><name val="Calibri"/><color rgb="FF15803D"/></font>
+  </fonts>
+  <fills count="8">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF0F172A"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill>
+  </fills>
+  <borders count="4">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFCBD5E1"/></left>
+      <right style="thin"><color rgb="FFCBD5E1"/></right>
+      <top style="thin"><color rgb="FFCBD5E1"/></top>
+      <bottom style="thin"><color rgb="FFCBD5E1"/></bottom>
+    </border>
+    <border>
+      <left style="thin"><color rgb="FF334155"/></left>
+      <right style="thin"><color rgb="FF334155"/></right>
+      <top style="thin"><color rgb="FF334155"/></top>
+      <bottom style="medium"><color rgb="FFF59E0B"/></bottom>
+    </border>
+    <border>
+      <left style="thin"><color rgb="FFCBD5E1"/></left>
+      <right style="thin"><color rgb="FFCBD5E1"/></right>
+      <top style="thin"><color rgb="FF0F172A"/></top>
+      <bottom style="double"><color rgb="FF0F172A"/></bottom>
+    </border>
+  </borders>
+  <cellStyleXfs count="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+  </cellStyleXfs>
+  <cellXfs count="19">
+    <!-- 0: default -->
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <!-- 1: title banner -->
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center" indent="1"/>
+    </xf>
+    <!-- 2: subtitle bar -->
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center" wrapText="1"/>
+    </xf>
+    <!-- 3: table header left/center -->
+    <xf numFmtId="0" fontId="3" fillId="2" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" wrapText="1"/>
+    </xf>
+    <!-- 4: table header right -->
+    <xf numFmtId="0" fontId="3" fillId="2" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center" wrapText="1"/>
+    </xf>
+    <!-- 5: odd text left -->
+    <xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center"/>
+    </xf>
+    <!-- 6: even text left -->
+    <xf numFmtId="0" fontId="0" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center"/>
+    </xf>
+    <!-- 7: odd center -->
+    <xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center"/>
+    </xf>
+    <!-- 8: even center -->
+    <xf numFmtId="0" fontId="0" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center"/>
+    </xf>
+    <!-- 9: odd number right (#,##0) -->
+    <xf numFmtId="164" fontId="0" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumFmt="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center"/>
+    </xf>
+    <!-- 10: even number right (#,##0) -->
+    <xf numFmtId="164" fontId="0" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumFmt="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center"/>
+    </xf>
+    <!-- 11: odd currency right (Rp #,##0) -->
+    <xf numFmtId="165" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumFmt="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center"/>
+    </xf>
+    <!-- 12: even currency right (Rp #,##0) -->
+    <xf numFmtId="165" fontId="4" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumFmt="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center"/>
+    </xf>
+    <!-- 13: total row label/center -->
+    <xf numFmtId="0" fontId="4" fillId="6" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center"/>
+    </xf>
+    <!-- 14: status NIHIL -->
+    <xf numFmtId="0" fontId="6" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center"/>
+    </xf>
+    <!-- 15: status ADA POTONGAN -->
+    <xf numFmtId="0" fontId="5" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center"/>
+    </xf>
+    <!-- 16: total row number right -->
+    <xf numFmtId="164" fontId="4" fillId="6" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumFmt="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center"/>
+    </xf>
+    <!-- 17: total row currency right -->
+    <xf numFmtId="165" fontId="5" fillId="6" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumFmt="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center"/>
+    </xf>
+    <!-- 18: slip info label -->
+    <xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center"/>
+    </xf>
+  </cellXfs>
+</styleSheet>`;
+        }
+
+        function colLettersToIndex(colStr) {
+            let n = 0;
+            for (let i = 0; i < colStr.length; i++) {
+                n = n * 26 + (colStr.charCodeAt(i) - 64);
+            }
+            return n - 1;
+        }
+
+        function applyStyleIndicesToSheetXml(sheetXml, ws) {
+            const styleMap = {};
+            Object.keys(ws).forEach((ref) => {
+                if (!ref.startsWith("!") && ws[ref] && typeof ws[ref]._styleIdx === "number") {
+                    const m = ref.match(/^([A-Z]+)(\d+)$/);
+                    if (m) {
+                        const cIdx = colLettersToIndex(m[1]);
+                        const rIdx = parseInt(m[2], 10) - 1;
+                        styleMap[`${rIdx}:${cIdx}`] = ws[ref]._styleIdx;
+                    }
+                }
+            });
+
+            return sheetXml.replace(/<row\b([^>]*)>([\s\S]*?)<\/row>/g, (full, rowAttrs, inner) => {
+                const styledInner = inner.replace(/<c\b([^>]*?)(\/?)>/g, (cFull, cAttrs, slash) => {
+                    const refMatch = cAttrs.match(/\br="([A-Z]+)(\d+)"/);
+                    let sIdx = null;
+                    if (refMatch) {
+                        const cIdx = colLettersToIndex(refMatch[1]);
+                        const rowZero = parseInt(refMatch[2], 10) - 1;
+                        sIdx = styleMap[`${rowZero}:${cIdx}`];
+                    }
+                    if (typeof sIdx !== "number") return cFull;
+                    const cleanedAttrs = cAttrs.replace(/\s+s="\d+"/g, "");
+                    return `<c${cleanedAttrs} s="${sIdx}"${slash}>`;
+                });
+                return `<row${rowAttrs}>${styledInner}</row>`;
+            });
+        }
+
+        async function writeStyledWorkbookFile(wb, filename) {
+            const rawArrayBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+            if (typeof JSZip === "undefined") {
+                XLSX.writeFile(wb, filename);
+                return;
+            }
+            const zip = await JSZip.loadAsync(rawArrayBuffer);
+            zip.file("xl/styles.xml", buildStyledStylesXml());
+
+            const pending = [];
+            wb.SheetNames.forEach((name, idx) => {
+                const sheetPath = `xl/worksheets/sheet${idx + 1}.xml`;
+                if (zip.file(sheetPath) && wb.Sheets[name]) {
+                    pending.push(
+                        zip.file(sheetPath).async("string").then((xmlStr) => {
+                            zip.file(sheetPath, applyStyleIndicesToSheetXml(xmlStr, wb.Sheets[name]));
+                        })
+                    );
+                }
+            });
+            await Promise.all(pending);
+
+            const outBlob = await zip.generateAsync({ type: "blob" });
+            const url = URL.createObjectURL(outBlob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        async function exportFullExcelWorkbook() {
             commitCurrentIndividualFields();
             persistToBrowser(true);
 
@@ -1963,11 +2295,11 @@
             });
 
             const stamp = new Date().toISOString().slice(0, 10);
-            XLSX.writeFile(wb, `Slip_Potongan_dan_Rekapitulasi_${stamp}.xlsx`);
-            showToast("📊 Excel Rekapitulasi & Slip Individu berhasil di-export!");
+            await writeStyledWorkbookFile(wb, `Slip_Potongan_dan_Rekapitulasi_${stamp}.xlsx`);
+            showToast("📊 Excel Rekapitulasi & Slip Individu (desain rapi) berhasil di-export!");
         }
 
-        function exportSingleIndividualExcel() {
+        async function exportSingleIndividualExcel() {
             commitCurrentIndividualFields();
             persistToBrowser(true);
 
@@ -1984,8 +2316,8 @@
             const slipWs = buildIndividualSlipWorksheet(emp);
             XLSX.utils.book_append_sheet(wb, slipWs, sanitizeSheetName(`SLIP_${emp.nama}`));
 
-            XLSX.writeFile(wb, `Slip_Potongan_${emp.nama}.xlsx`);
-            showToast(`👤 Slip Excel ${emp.nama} (1 lembar) berhasil di-export!`);
+            await writeStyledWorkbookFile(wb, `Slip_Potongan_${emp.nama}.xlsx`);
+            showToast(`👤 Slip Excel ${emp.nama} (1 lembar, desain rapi) berhasil di-export!`);
         }
 
         async function renderHtmlToPng(htmlString, filename) {
