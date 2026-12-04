@@ -21,18 +21,25 @@
     "id": 3,
     "nama": "VICKY",
     "divisi": "BAR",
-    "telat_menit": 0,
-    "kejadian": 0,
-    "denda": 0,
-    "log": []
+    "telat_menit": 13,
+    "kejadian": 1,
+    "denda": 13000,
+    "log": [
+      {
+        "tgl": "2026-12-04",
+        "shift": "PAGI",
+        "menit": 13,
+        "jam": "07:43"
+      }
+    ]
   },
   {
     "id": 4,
     "nama": "RITO",
     "divisi": "BAR",
-    "telat_menit": 11,
-    "kejadian": 1,
-    "denda": 11000,
+    "telat_menit": 21,
+    "kejadian": 2,
+    "denda": 21000,
     "log": [
       {
         "tgl": "2026-12-03",
@@ -40,6 +47,12 @@
         "menit": 11,
         "jam": "15:41",
         "jam_jadwal_acuan": "15:30"
+      },
+      {
+        "tgl": "2026-12-04",
+        "shift": "SORE",
+        "menit": 10,
+        "jam": "15:40"
       }
     ]
   },
@@ -73,28 +86,49 @@
     "id": 7,
     "nama": "MEGA",
     "divisi": "BAR",
-    "telat_menit": 0,
-    "kejadian": 0,
-    "denda": 0,
-    "log": []
+    "telat_menit": 2,
+    "kejadian": 1,
+    "denda": 2000,
+    "log": [
+      {
+        "tgl": "2026-12-04",
+        "shift": "SORE",
+        "menit": 2,
+        "jam": "15:32"
+      }
+    ]
   },
   {
     "id": 8,
     "nama": "FEBY",
     "divisi": "BAR",
-    "telat_menit": 0,
-    "kejadian": 0,
-    "denda": 0,
-    "log": []
+    "telat_menit": 4,
+    "kejadian": 1,
+    "denda": 4000,
+    "log": [
+      {
+        "tgl": "2026-12-04",
+        "shift": "SORE",
+        "menit": 4,
+        "jam": "15:34"
+      }
+    ]
   },
   {
     "id": 9,
     "nama": "ZAN",
     "divisi": "BAR",
-    "telat_menit": 0,
-    "kejadian": 0,
-    "denda": 0,
-    "log": []
+    "telat_menit": 23,
+    "kejadian": 1,
+    "denda": 23000,
+    "log": [
+      {
+        "tgl": "2026-12-04",
+        "shift": "PAGI",
+        "menit": 23,
+        "jam": "07:53"
+      }
+    ]
   },
   {
     "id": 10,
@@ -117,19 +151,45 @@
     "id": 11,
     "nama": "REHAN",
     "divisi": "KITCHEN",
-    "telat_menit": 0,
-    "kejadian": 0,
-    "denda": 0,
-    "log": []
+    "telat_menit": 4,
+    "kejadian": 2,
+    "denda": 4000,
+    "log": [
+      {
+        "tgl": "2026-12-03",
+        "shift": "SORE",
+        "menit": 2,
+        "jam": "15:32"
+      },
+      {
+        "tgl": "2026-12-04",
+        "shift": "SORE",
+        "menit": 2,
+        "jam": "15:32"
+      }
+    ]
   },
   {
     "id": 12,
     "nama": "NISA",
     "divisi": "KITCHEN",
-    "telat_menit": 0,
-    "kejadian": 0,
-    "denda": 0,
-    "log": []
+    "telat_menit": 5,
+    "kejadian": 2,
+    "denda": 5000,
+    "log": [
+      {
+        "tgl": "2026-12-03",
+        "shift": "PAGI",
+        "menit": 4,
+        "jam": "07:34"
+      },
+      {
+        "tgl": "2026-12-04",
+        "shift": "PAGI",
+        "menit": 1,
+        "jam": "07:31"
+      }
+    ]
   },
   {
     "id": 13,
@@ -162,19 +222,45 @@
     "id": 16,
     "nama": "FADLI",
     "divisi": "KITCHEN",
-    "telat_menit": 0,
-    "kejadian": 0,
-    "denda": 0,
-    "log": []
+    "telat_menit": 13,
+    "kejadian": 1,
+    "denda": 13000,
+    "log": [
+      {
+        "tgl": "2026-12-03",
+        "shift": "SORE",
+        "menit": 13,
+        "jam": "15:43"
+      }
+    ]
   },
   {
     "id": 17,
     "nama": "RISKI",
     "divisi": "KITCHEN",
-    "telat_menit": 0,
-    "kejadian": 0,
-    "denda": 0,
-    "log": []
+    "telat_menit": 32,
+    "kejadian": 3,
+    "denda": 32000,
+    "log": [
+      {
+        "tgl": "2026-12-03",
+        "shift": "SORE",
+        "menit": 11,
+        "jam": "15:41"
+      },
+      {
+        "tgl": "2026-12-03",
+        "shift": "SORE",
+        "menit": 11,
+        "jam": "15:41"
+      },
+      {
+        "tgl": "2026-12-04",
+        "shift": "SORE",
+        "menit": 10,
+        "jam": "15:40"
+      }
+    ]
   },
   {
     "id": 18,
@@ -189,9 +275,22 @@
     "id": 19,
     "nama": "SISI",
     "divisi": "KITCHEN",
-    "telat_menit": 0,
-    "kejadian": 0,
-    "denda": 0,
-    "log": []
+    "telat_menit": 37,
+    "kejadian": 2,
+    "denda": 37000,
+    "log": [
+      {
+        "tgl": "2026-12-04",
+        "shift": "PAGI",
+        "menit": 13,
+        "jam": "07:43"
+      },
+      {
+        "tgl": "2026-12-04",
+        "shift": "PAGI",
+        "menit": 24,
+        "jam": "07:54"
+      }
+    ]
   }
 ]

@@ -1,1565 +1,890 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Scooter — Rekap Keterlambatan & Denda (Desember 2026)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scooter Operations - Absensi & Denda</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #f4f6fb;
+            --header-bg: #111827;
+            --card-bg: #ffffff;
+            --primary-orange: #f59e0b;
+            --primary-blue: #3b82f6;
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --badge-bar: #fef3c7;
+            --badge-bar-text: #b45309;
+            --badge-kitchen: #e0e7ff;
+            --badge-kitchen-text: #3730a3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            padding-bottom: 30px;
+        }
+
+        .top-nav {
+            background-color: #1e293b;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .nav-btn {
+            background: #334155;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-card {
+            background-color: var(--header-bg);
+            color: white;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-info h1 {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-info p {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        .mode-toggle-btn {
+            background-color: var(--primary-orange);
+            color: #0f172a;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            padding: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .status-bar {
+            background: white;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .metric-value.red { color: #ef4444; }
+        .metric-value.orange { color: #f59e0b; }
+        .metric-value.blue { color: #3b82f6; }
+
+        .metric-sub {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        .filter-card {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-blue);
+        }
+
+        .select-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .select-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 13px;
+            background: white;
+            outline: none;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            background-color: #0f172a;
+            color: white;
+        }
+
+        th {
+            padding: 12px 14px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 12px 14px;
+            font-size: 13px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge-divisi {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+
+        .badge-bar { background: var(--badge-bar); color: var(--badge-bar-text); }
+        .badge-kitchen { background: var(--badge-kitchen); color: var(--badge-kitchen-text); }
+
+        .admin-section {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            border: 2px solid var(--primary-orange);
+            margin-bottom: 16px;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        .admin-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #0f172a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        textarea {
+            width: 100%;
+            height: 240px;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            background-color: #0f172a;
+            color: #38bdf8;
+            outline: none;
+            resize: vertical;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-save { background-color: #10b981; color: white; }
+        .btn-extract { background-color: #3b82f6; color: white; }
+        .btn-reset { background-color: #ef4444; color: white; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+    </style>
 </head>
-<body class="bg-slate-100 min-h-screen text-slate-800 font-sans pb-14">
+<body>
 
-  <!-- Header -->
-  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
-    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
-      <div class="flex items-center space-x-3">
-        <div class="bg-amber-500 p-2 rounded-lg text-slate-900 font-bold">
-          <i class="fa-solid fa-stopwatch text-lg"></i>
+    <div class="top-nav">
+        <button class="nav-btn">🏠 Menu</button>
+        <span class="nav-title">absen update</span>
+        <div style="display: flex; gap: 6px;">
+            <button class="nav-btn" onclick="location.reload()">🔄</button>
+            <button class="nav-btn">↗️</button>
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold leading-tight">Scooter Operations</h1>
-          <p class="text-[11px] text-slate-400">Rekap Keterlambatan & Denda • Desember 2026</p>
-        </div>
-      </div>
+    </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="loadDataFromJson()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg text-slate-200 border border-slate-700 flex items-center gap-1.5 transition" title="Ambil ulang data.json terbaru">
-          <i class="fa-solid fa-rotate"></i>
-          <span class="hidden sm:inline">Muat Ulang JSON</span>
+    <div class="header-card">
+        <div class="brand-info">
+            <h1>⏱️ Scooter Operations</h1>
+            <p>Rekap Keterlambatan & Denda • Desember 2026</p>
+        </div>
+        <button class="mode-toggle-btn" onclick="toggleAdminMode()">
+            ⚙️ <span id="adminBtnText">Mode Admin</span>
         </button>
-        <button onclick="toggleAdminPanel()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-xs px-3 py-2 rounded-lg flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-user-gear"></i>
-          <span id="admin-btn-text">Mode Admin</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
-
-    <!-- Status Banner JSON -->
-    <div id="status-banner" class="bg-white border border-slate-200 text-slate-700 px-4 py-3 rounded-xl text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm">
-      <div class="flex items-center gap-2">
-        <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
-        <span id="status-text">Membaca sumber data dari <code>data.json</code>...</span>
-      </div>
-      <span id="status-time" class="text-[11px] text-slate-400 font-mono"></span>
     </div>
 
-    <!-- Stats Summary -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-        <span class="text-xs font-medium text-slate-500">Total Akumulasi Denda</span>
-        <div class="mt-2 text-lg sm:text-xl font-extrabold text-rose-600" id="stat-denda">Rp 0</div>
-      </div>
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-        <span class="text-xs font-medium text-slate-500">Total Menit Telat</span>
-        <div class="mt-2 text-lg sm:text-xl font-extrabold text-amber-600" id="stat-menit">0 Menit</div>
-      </div>
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-        <span class="text-xs font-medium text-slate-500">Jumlah Kejadian</span>
-        <div class="mt-2 text-lg sm:text-xl font-extrabold text-slate-700" id="stat-kejadian">0 Kali</div>
-      </div>
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-        <span class="text-xs font-medium text-slate-500">Tarif Denda</span>
-        <div class="mt-2 text-lg sm:text-xl font-extrabold text-indigo-600" id="stat-tarif">Rp 1.000/mnt</div>
-        <div class="text-[10px] text-slate-400 mt-0.5">Max Rp 50.000/hari</div>
-      </div>
-    </div>
-
-    <!-- PANEL ADMIN -->
-    <section id="admin-panel" class="hidden bg-slate-900 text-white p-5 rounded-2xl shadow-xl border border-slate-800 space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <h2 class="text-sm font-bold text-amber-400 flex items-center gap-2">
-          <i class="fa-solid fa-pen-to-square"></i> Panel Admin — Input Telat & Kelola <code>data.json</code>
-        </h2>
-        <span class="text-[10px] bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-md font-mono">ADMIN MODE</span>
-      </div>
-
-      <!-- Form Input Telat -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-        <div>
-          <label class="block mb-1 text-slate-400">Pilih Karyawan</label>
-          <select id="input-karyawan" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500"></select>
-        </div>
-        <div>
-          <label class="block mb-1 text-slate-400">Tanggal</label>
-          <input type="date" id="input-tanggal" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500" value="2026-12-04">
-        </div>
-        <div>
-          <label class="block mb-1 text-slate-400">Shift</label>
-          <select id="input-shift" onchange="handleShiftChange()" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500">
-            <option value="PAGI">PAGI (07:30)</option>
-            <option value="SORE">SORE (15:30)</option>
-            <option value="MID">MID (Custom Jam)</option>
-          </select>
-        </div>
-        <div id="mid-time-wrapper" class="hidden">
-          <label class="block mb-1 text-amber-300 font-semibold">Jam Jadwal MID</label>
-          <input type="time" id="input-jam-mid" value="11:00" onchange="hitungOtomatisDariJam()" class="w-full bg-slate-800 border border-amber-500/70 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-400">
-        </div>
-        <div>
-          <label class="block mb-1 text-slate-400">Jam Masuk (Opsional)</label>
-          <input type="time" id="input-jam-masuk" onchange="hitungOtomatisDariJam()" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500">
-        </div>
-        <div>
-          <label class="block mb-1 text-slate-400">Menit Telat</label>
-          <input type="number" id="input-menit" min="1" placeholder="Misal: 10" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-500">
-        </div>
-      </div>
-
-      <p id="auto-calc-hint" class="hidden text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
-        <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Untuk shift <strong>MID</strong>, atur <strong>Jam Jadwal MID</strong> sesuai jadwal shift hari tersebut. Jika <strong>Jam Masuk</strong> diisi lewat dari jam jadwal MID, selisih menit dihitung otomatis (atau tulis langsung di kolom <strong>Menit Telat</strong>).
-      </p>
-
-      <!-- Tombol Aksi Admin -->
-      <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800 justify-between items-center">
-        <div class="flex flex-wrap gap-2">
-          <button onclick="tambahKeterlambatan()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-xs px-4 py-2.5 rounded-lg flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-plus"></i> Tambah Data Telat
-          </button>
-          <button onclick="toggleJsonEditor()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-code"></i> <span id="json-editor-btn-text">Buka/Tempel JSON</span>
-          </button>
+    <div class="container">
+        <div class="status-bar">
+            <span>Waktu Server / Cek: <strong id="clockText">17.13.44</strong></span>
+            <span id="dataStatus">Data: Ter-synchronize</span>
         </div>
 
-        <div class="flex flex-wrap gap-2">
-          <button onclick="downloadJsonFile()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-lg flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-download"></i> Download data.json Baru
-          </button>
-          <button type="button" onclick="downloadJsonZip()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition" title="Buat dan unduh file ZIP berisi data.json">
-            <i class="fa-solid fa-file-zipper"></i> Download ZIP JSON
-          </button>
-          <button type="button" onclick="copyJsonOnly()" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold text-xs px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition" title="Salin teks JSON untuk langsung paste">
-            <i class="fa-regular fa-copy"></i> Copy JSON
-          </button>
-          <button type="button" onclick="copyZipBase64()" class="bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 text-xs px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition" title="Salin paket ZIP dalam format Base64">
-            <i class="fa-solid fa-code"></i> Copy ZIP (B64)
-          </button>
-          <button onclick="copyWaRecap()" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition">
-            <i class="fa-brands fa-whatsapp"></i> Salin Rekap WA
-          </button>
-          <button type="button" onclick="exportExcelRekapDanSlip()" class="bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition" title="Export Excel lengkap: Rekapitulasi + Slip Individu Perlembar">
-            <i class="fa-solid fa-file-excel"></i> Export Excel (Rekap + Slip)
-          </button>
-          <button type="button" onclick="cetakSlipPerlembar()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition" title="Buka halaman cetak slip potongan individu 1 lembar per karyawan">
-            <i class="fa-solid fa-receipt"></i> Slip Individu Perlembar
-          </button>
-        </div>
-      </div>
-
-      <!-- Kelola Daftar Pengguna / Karyawan (Tambah, Update Nama, Kurangi/Hapus) -->
-      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
-          <div>
-            <h3 class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-              <i class="fa-solid fa-users-gear"></i> Kelola Pengguna / Karyawan (Tambah, Update Nama, Kurangi)
-            </h3>
-            <p class="text-[11px] text-slate-400">Tambah karyawan baru, edit/update nama pengguna kapan saja, atau kurangi/hapus pengguna yang tidak lagi aktif.</p>
-          </div>
-          <span class="text-[11px] font-mono text-slate-400" id="admin-emp-count">0 Pengguna</span>
-        </div>
-
-        <!-- Form Tambah Pengguna Baru -->
-        <form onsubmit="tambahPengguna(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <div>
-            <label class="block mb-1 text-slate-400">Nama Pengguna Baru</label>
-            <input type="text" id="new-emp-nama" placeholder="Misal: DANI" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-500">
-          </div>
-          <div>
-            <label class="block mb-1 text-slate-400">Divisi</label>
-            <select id="new-emp-divisi" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-amber-500">
-              <option value="BAR">BAR</option>
-              <option value="KITCHEN">KITCHEN</option>
-            </select>
-          </div>
-          <div class="flex items-end">
-            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3.5 py-2 rounded-lg flex items-center justify-center gap-1.5 transition">
-              <i class="fa-solid fa-user-plus"></i> Tambah Pengguna
-            </button>
-          </div>
-        </form>
-
-        <!-- Daftar Pengguna untuk Update Nama atau Kurangi -->
-        <div id="admin-employee-manager-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
-      </div>
-
-      <!-- Kelola & Hapus Log Salah per Karyawan -->
-      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-xs font-bold text-rose-400 flex items-center gap-1.5">
-              <i class="fa-solid fa-trash-can"></i> Hapus Data Log Yang Salah & Buat Ulang
-            </h3>
-            <p class="text-[11px] text-slate-400">Jika salah input tanggal, shift, atau menit, hapus baris log yang salah lalu buat ulang di form di atas.</p>
-          </div>
-          <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
-            <input type="checkbox" id="admin-only-telat" checked onchange="renderAdminLogList()" class="rounded">
-            <span>Hanya tampilkan yang punya log</span>
-          </label>
-        </div>
-        <div id="admin-log-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
-      </div>
-
-      <!-- Area Tempel / Ganti JSON Langsung -->
-      <div id="json-editor-box" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-xs font-bold text-emerald-400">Ganti / Tempel Isi JSON Langsung</h3>
-            <p class="text-[11px] text-slate-400">Cocok jika Anda ingin menempelkan JSON baru lalu mengunduh atau memeriksa hasilnya.</p>
-          </div>
-          <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] px-3 py-1.5 rounded-lg cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-file-arrow-up"></i> Pilih File .json
-            <input type="file" id="upload-json-input" accept=".json,application/json" onchange="handleJsonFileUpload(event)" class="hidden">
-          </label>
-        </div>
-        <textarea id="json-textarea" rows="8" spellcheck="false" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-[11px] font-mono text-emerald-200 focus:outline-none focus:border-emerald-500"></textarea>
-        <div class="flex flex-wrap gap-2 justify-end">
-          <button onclick="formatJsonTextarea()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3 py-2 rounded-lg transition">
-            Rapikan Format
-          </button>
-          <button onclick="applyJsonTextarea()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2 rounded-lg transition">
-            Terapkan JSON ke Tabel
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Controls: Search & Filter -->
-    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-3 justify-between items-center">
-      <div class="relative w-full sm:w-64">
-        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
-        <input type="text" id="search-input" onkeyup="renderTable()" placeholder="Cari nama karyawan..." class="w-full bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-indigo-500">
-      </div>
-      <div class="flex w-full sm:w-auto gap-2 text-xs">
-        <select id="filter-divisi" onchange="renderTable()" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500">
-          <option value="ALL">Semua Divisi</option>
-          <option value="BAR">Divisi BAR</option>
-          <option value="KITCHEN">Divisi KITCHEN</option>
-        </select>
-        <select id="filter-status" onchange="renderTable()" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500">
-          <option value="ALL">Semua Status</option>
-          <option value="TELAT">Pernah Telat</option>
-          <option value="BERSIH">Tanpa Telat</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Data Table -->
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="bg-slate-900 text-white uppercase text-[11px] tracking-wider">
-              <th class="p-3.5">Karyawan</th>
-              <th class="p-3.5">Divisi</th>
-              <th class="p-3.5 text-center">Frekuensi Telat</th>
-              <th class="p-3.5 text-right">Total Menit</th>
-              <th class="p-3.5 text-right">Akumulasi Denda</th>
-              <th class="p-3.5 text-center">Rincian</th>
-            </tr>
-          </thead>
-          <tbody id="table-body" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </div>
-
-  </main>
-
-  <!-- Modal Detail Logs -->
-  <div id="modal-detail" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-100">
-      <div class="bg-slate-900 text-white p-4 flex justify-between items-center">
-        <div>
-          <h3 id="modal-nama" class="font-bold text-sm">Rincian Keterlambatan</h3>
-          <p id="modal-divisi" class="text-[11px] text-slate-400">Divisi</p>
-        </div>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <div class="p-4 space-y-3 max-h-80 overflow-y-auto" id="modal-content"></div>
-      <div class="bg-slate-50 p-3 border-t border-slate-100 flex justify-end">
-        <button onclick="closeModal()" class="bg-slate-800 text-white text-xs px-4 py-1.5 rounded-lg font-medium">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const TARIF_PER_MENIT = 1000;
-
-    let globalData = [
-      { id: 1, nama: "ALVIN", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 2, nama: "SEM", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 3, nama: "VICKY", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 4, nama: "RITO", divisi: "BAR", telat_menit: 11, kejadian: 1, denda: 11000, log: [{ tgl: "2026-12-03", shift: "SORE", menit: 11, jam: "15:41", jam_jadwal_acuan: "15:30" }] },
-      { id: 5, nama: "KIBO", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 6, nama: "AJI", divisi: "BAR", telat_menit: 5, kejadian: 1, denda: 5000, log: [{ tgl: "2026-12-03", shift: "PAGI", menit: 5, jam: "07:35", jam_jadwal_acuan: "07:30" }] },
-      { id: 7, nama: "MEGA", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 8, nama: "FEBY", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 9, nama: "ZAN", divisi: "BAR", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 10, nama: "GILANG", divisi: "BAR", telat_menit: 12, kejadian: 1, denda: 12000, log: [{ tgl: "2026-12-03", shift: "SORE", menit: 12, jam: "15:42", jam_jadwal_acuan: "15:30" }] },
-      { id: 11, nama: "REHAN", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 12, nama: "NISA", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 13, nama: "YUNI", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 14, nama: "RONI", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 15, nama: "SITI", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 16, nama: "FADLI", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 17, nama: "RISKI", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 18, nama: "WENDI", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] },
-      { id: 19, nama: "SISI", divisi: "KITCHEN", telat_menit: 0, kejadian: 0, denda: 0, log: [] }
-    ];
-
-    let isAdmin = false;
-
-    function normalizeRecord(item, index) {
-      const logs = Array.isArray(item.log) ? item.log : [];
-      const computedMenit = typeof item.telat_menit === "number"
-        ? item.telat_menit
-        : logs.reduce((sum, l) => sum + (Number(l.menit) || 0), 0);
-      const computedKejadian = typeof item.kejadian === "number"
-        ? item.kejadian
-        : logs.length;
-      const computedDenda = typeof item.denda === "number"
-        ? item.denda
-        : computedMenit * TARIF_PER_MENIT;
-
-      return {
-        id: item.id ?? (index + 1),
-        nama: String(item.nama || `KARYAWAN ${index + 1}`).toUpperCase(),
-        divisi: String(item.divisi || "BAR").toUpperCase(),
-        telat_menit: computedMenit,
-        kejadian: computedKejadian,
-        denda: computedDenda,
-        log: logs
-      };
-    }
-
-    function setBannerStatus(mode, message) {
-      const dot = document.getElementById("status-dot");
-      const text = document.getElementById("status-text");
-      const time = document.getElementById("status-time");
-
-      dot.className = "w-2.5 h-2.5 rounded-full inline-block " + (
-        mode === "ok" ? "bg-emerald-500" : mode === "warn" ? "bg-amber-500" : "bg-rose-500"
-      );
-      text.innerHTML = message;
-      time.innerText = "Cek: " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    }
-
-    function syncTextareaWithData() {
-      const ta = document.getElementById("json-textarea");
-      if (ta) {
-        ta.value = JSON.stringify(globalData, null, 2);
-      }
-    }
-
-    async function loadDataFromJson() {
-      try {
-        const response = await fetch("data.json?v=" + Date.now(), { cache: "no-store" });
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        const parsed = await response.json();
-        if (!Array.isArray(parsed)) throw new Error("Format JSON harus berupa array [...]");
-
-        globalData = parsed.map(normalizeRecord);
-        setBannerStatus("ok", "Data aktif dimuat dari <code>data.json</code> (sumber data utama).");
-      } catch (err) {
-        setBannerStatus("warn", "Menampilkan data bawaan/lokal (<code>data.json</code> belum ditemukan atau sedang dibuka offline).");
-      }
-      populateDropdowns();
-      syncTextareaWithData();
-      renderTable();
-    }
-
-    function parseMinutes(timeStr) {
-      if (!timeStr || !timeStr.includes(":")) return null;
-      const [h, m] = timeStr.split(":").map(Number);
-      if (Number.isNaN(h) || Number.isNaN(m)) return null;
-      return h * 60 + m;
-    }
-
-    function getShiftReferenceTime(shift) {
-      if (shift === "PAGI") return "07:30";
-      if (shift === "SORE") return "15:30";
-      if (shift === "MID") return document.getElementById("input-jam-mid").value || "11:00";
-      return null;
-    }
-
-    function handleShiftChange() {
-      const shift = document.getElementById("input-shift").value;
-      const midWrapper = document.getElementById("mid-time-wrapper");
-      const hint = document.getElementById("auto-calc-hint");
-      if (shift === "MID") {
-        midWrapper.classList.remove("hidden");
-        hint.classList.remove("hidden");
-      } else {
-        midWrapper.classList.add("hidden");
-        hint.classList.add("hidden");
-      }
-      hitungOtomatisDariJam();
-    }
-
-    function hitungOtomatisDariJam() {
-      const shift = document.getElementById("input-shift").value;
-      const refTime = getShiftReferenceTime(shift);
-      const jamMasuk = document.getElementById("input-jam-masuk").value;
-      const refMin = parseMinutes(refTime);
-      const masukMin = parseMinutes(jamMasuk);
-
-      if (refMin !== null && masukMin !== null) {
-        const diff = masukMin - refMin;
-        document.getElementById("input-menit").value = diff > 0 ? diff : 0;
-      }
-    }
-
-    function populateDropdowns() {
-      const select = document.getElementById("input-karyawan");
-      select.innerHTML = globalData.map(e => `<option value="${e.id}">${e.nama} (${e.divisi})</option>`).join("");
-    }
-
-    function renderTable() {
-      const search = document.getElementById("search-input").value.toLowerCase();
-      const divFilter = document.getElementById("filter-divisi").value;
-      const statusFilter = document.getElementById("filter-status").value;
-
-      const filtered = globalData.filter(item => {
-        const matchSearch = item.nama.toLowerCase().includes(search);
-        const matchDiv = divFilter === "ALL" || item.divisi === divFilter;
-        const matchStatus = statusFilter === "ALL" ||
-          (statusFilter === "TELAT" && item.telat_menit > 0) ||
-          (statusFilter === "BERSIH" && item.telat_menit === 0);
-        return matchSearch && matchDiv && matchStatus;
-      });
-
-      const totalDenda = globalData.reduce((acc, curr) => acc + (Number(curr.denda) || 0), 0);
-      const totalMenit = globalData.reduce((acc, curr) => acc + (Number(curr.telat_menit) || 0), 0);
-      const totalKejadian = globalData.reduce((acc, curr) => acc + (Number(curr.kejadian) || 0), 0);
-
-      document.getElementById("stat-denda").innerText = `Rp ${totalDenda.toLocaleString("id-ID")}`;
-      document.getElementById("stat-menit").innerText = `${totalMenit} Menit`;
-      document.getElementById("stat-kejadian").innerText = `${totalKejadian} Kali`;
-      document.getElementById("stat-tarif").innerText = `Rp ${TARIF_PER_MENIT.toLocaleString("id-ID")}/mnt`;
-
-      const tbody = document.getElementById("table-body");
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada data ditemukan.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(item => `
-        <tr class="hover:bg-slate-50 transition">
-          <td class="p-3.5 font-bold text-slate-800">${item.nama}</td>
-          <td class="p-3.5">
-            <span class="px-2 py-0.5 text-[10px] rounded font-semibold ${item.divisi === "BAR" ? "bg-amber-100 text-amber-800" : item.divisi === "KITCHEN" ? "bg-blue-100 text-blue-800" : "bg-purple-100 text-purple-800"}">
-              ${item.divisi}
-            </span>
-          </td>
-          <td class="p-3.5 text-center">${item.kejadian > 0 ? `<span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded font-bold">${item.kejadian}x</span>` : "-"}</td>
-          <td class="p-3.5 text-right font-medium">${item.telat_menit > 0 ? `${item.telat_menit} mnt` : "0"}</td>
-          <td class="p-3.5 text-right font-bold ${item.denda > 0 ? "text-rose-600" : "text-slate-400"}">
-            Rp ${Number(item.denda || 0).toLocaleString("id-ID")}
-          </td>
-          <td class="p-3.5 text-center">
-            <button onclick="showDetail(${item.id})" class="text-indigo-600 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded font-medium text-[11px] transition">
-              <i class="fa-solid fa-list-check me-1"></i> Log (${item.log ? item.log.length : 0})
-            </button>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-
-    const MAX_POTONGAN_PER_HARI = 50000;
-
-    function hitungDendaDenganBatasHarian(logs, fallbackMenit = 0) {
-      if (!Array.isArray(logs) || logs.length === 0) {
-        const raw = (Number(fallbackMenit) || 0) * TARIF_PER_MENIT;
-        return Math.min(raw, MAX_POTONGAN_PER_HARI);
-      }
-      const perHari = {};
-      logs.forEach(l => {
-        const tglKey = String(l.tgl || "TANPA-TANGGAL");
-        const pot = (Number(l.menit) || 0) * TARIF_PER_MENIT;
-        perHari[tglKey] = (perHari[tglKey] || 0) + pot;
-      });
-      return Object.values(perHari).reduce((sum, potHari) => sum + Math.min(potHari, MAX_POTONGAN_PER_HARI), 0);
-    }
-
-    function recalculateEmployeeStats(emp) {
-      const logs = Array.isArray(emp.log) ? emp.log : [];
-      const totalMenit = logs.length > 0
-        ? logs.reduce((sum, l) => sum + (Number(l.menit) || 0), 0)
-        : (Number(emp.telat_menit) || 0);
-      emp.log = logs;
-      emp.kejadian = logs.length > 0 ? logs.length : (Number(emp.kejadian) || 0);
-      emp.telat_menit = totalMenit;
-      emp.denda = hitungDendaDenganBatasHarian(logs, totalMenit);
-      return emp;
-    }
-
-    function recalculateAllStats() {
-      globalData = globalData.map((item, idx) => {
-        const normalized = normalizeRecord(item, idx);
-        return recalculateEmployeeStats(normalized);
-      });
-    }
-
-    function renderAdminLogList() {
-      const container = document.getElementById("admin-log-list");
-      if (!container) return;
-      const onlyWithLog = Boolean(document.getElementById("admin-only-telat")?.checked);
-
-      const list = globalData.filter(emp => !onlyWithLog || (Array.isArray(emp.log) && emp.log.length > 0));
-      if (list.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-400 bg-slate-900 border border-slate-800 rounded-lg p-3 text-center">Belum ada data log keterlambatan yang tercatat.</div>`;
-        return;
-      }
-
-      container.innerHTML = list.map(emp => {
-        const logs = Array.isArray(emp.log) ? emp.log : [];
-        const logRows = logs.length === 0
-          ? `<div class="text-[11px] text-slate-500 italic px-2 py-1">Tidak ada log telat.</div>`
-          : logs.map((l, idx) => `
-              <div class="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div>
-                  <span class="font-semibold text-slate-100">#${idx + 1} • ${l.tgl || "-"}</span>
-                  <span class="text-amber-300 font-semibold ml-1.5">${l.shift || "-"}${l.jam_jadwal_mid ? " " + l.jam_jadwal_mid : ""}</span>
-                  <span class="text-slate-400 text-[11px] ml-1.5">${l.jam ? "(Jam masuk: " + l.jam + ")" : ""}</span>
-                </div>
-                <div class="flex items-center gap-2.5">
-                  <span class="font-bold text-rose-400">+${Number(l.menit) || 0} mnt (Rp ${((Number(l.menit) || 0) * TARIF_PER_MENIT).toLocaleString("id-ID")})</span>
-                  <button type="button" onclick="hapusLogItem(${emp.id}, ${idx}, false)" class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 transition">
-                    <i class="fa-solid fa-trash-can"></i> Hapus
-                  </button>
-                </div>
-              </div>
-            `).join("");
-
-        return `
-          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs">
-                <span class="font-bold text-white">${emp.nama}</span>
-                <span class="text-[10px] text-slate-400 ml-1.5">${emp.divisi} • ${emp.kejadian}x telat • ${emp.telat_menit} mnt • Rp ${Number(emp.denda || 0).toLocaleString("id-ID")}</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="prepareRecreateLog(${emp.id})" class="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/40 px-2.5 py-1 rounded-md text-[11px] font-semibold transition">
-                  <i class="fa-solid fa-plus"></i> Buat Baru
-                </button>
-                ${logs.length > 0 ? `
-                  <button type="button" onclick="hapusSemuaLogKaryawan(${emp.id}, false)" class="text-[11px] text-rose-400 hover:text-rose-300 underline">
-                    Hapus semua
-                  </button>
-                ` : ""}
-              </div>
+        <div class="admin-section" id="adminPanel">
+            <div class="admin-title">
+                <span>📝 Admin JSON Draft Editor</span>
+                <span style="font-size: 11px; font-weight: normal; color: var(--text-muted);">Terpisah dari Panel User</span>
             </div>
-            <div class="space-y-1.5">${logRows}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function prepareRecreateLog(empId) {
-      if (!isAdmin) {
-        toggleAdminPanel();
-      }
-      const select = document.getElementById("input-karyawan");
-      if (select) {
-        select.value = String(empId);
-      }
-      closeModal();
-      document.getElementById("admin-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      document.getElementById("input-menit")?.focus();
-    }
-
-    function hapusLogItem(empId, logIndex, refreshModal = false) {
-      const emp = globalData.find(e => Number(e.id) === Number(empId));
-      if (!emp || !Array.isArray(emp.log)) return;
-      if (logIndex < 0 || logIndex >= emp.log.length) return;
-
-      const targetLog = emp.log[logIndex];
-      const info = `${targetLog.tgl || "-"} (${targetLog.shift || "-"}, +${targetLog.menit || 0} mnt)`;
-      if (!window.confirm(`Hapus log salah milik ${emp.nama} pada ${info}? Setelah dihapus Anda bisa membuat ulang data yang benar.`)) {
-        return;
-      }
-
-      emp.log.splice(logIndex, 1);
-      recalculateEmployeeStats(emp);
-      syncTextareaWithData();
-      renderTable();
-      renderAdminLogList();
-      if (refreshModal) {
-        showDetail(emp.id);
-      }
-      setBannerStatus("warn", `Log <code>${info}</code> milik ${emp.nama} dihapus. Silakan input ulang data yang benar lalu klik <strong>Download data.json Baru</strong>.`);
-    }
-
-    function hapusSemuaLogKaryawan(empId, refreshModal = false) {
-      const emp = globalData.find(e => Number(e.id) === Number(empId));
-      if (!emp || !Array.isArray(emp.log) || emp.log.length === 0) return;
-
-      if (!window.confirm(`Hapus semua (${emp.log.length}) catatan log milik ${emp.nama} agar bisa dibuat ulang?`)) {
-        return;
-      }
-
-      emp.log = [];
-      recalculateEmployeeStats(emp);
-      syncTextareaWithData();
-      renderTable();
-      renderAdminLogList();
-      if (refreshModal) {
-        showDetail(emp.id);
-      }
-      setBannerStatus("warn", `Semua log milik ${emp.nama} dihapus. Klik <strong>Download data.json Baru</strong> setelah selesai membuat ulang.`);
-    }
-
-    function toggleAdminPanel() {
-      isAdmin = !isAdmin;
-      const panel = document.getElementById("admin-panel");
-      const btnText = document.getElementById("admin-btn-text");
-      if (isAdmin) {
-        panel.classList.remove("hidden");
-        btnText.innerText = "Tutup Admin";
-        recalculateAllStats();
-        syncTextareaWithData();
-        renderEmployeeManagerList();
-        renderAdminLogList();
-      } else {
-        panel.classList.add("hidden");
-        btnText.innerText = "Mode Admin";
-      }
-    }
-
-    function toggleJsonEditor() {
-      const box = document.getElementById("json-editor-box");
-      const btnText = document.getElementById("json-editor-btn-text");
-      const isHidden = box.classList.contains("hidden");
-      if (isHidden) {
-        syncTextareaWithData();
-        box.classList.remove("hidden");
-        btnText.innerText = "Tutup Editor JSON";
-      } else {
-        box.classList.add("hidden");
-        btnText.innerText = "Buka/Tempel JSON";
-      }
-    }
-
-    function formatJsonTextarea() {
-      const ta = document.getElementById("json-textarea");
-      try {
-        const parsed = JSON.parse(ta.value);
-        ta.value = JSON.stringify(parsed, null, 2);
-        setBannerStatus("ok", "Format JSON rapi dan valid.");
-      } catch (err) {
-        alert("Format JSON belum valid: " + err.message);
-      }
-    }
-
-    function applyJsonTextarea() {
-      const ta = document.getElementById("json-textarea");
-      try {
-        const parsed = JSON.parse(ta.value);
-        if (!Array.isArray(parsed)) {
-          alert("JSON harus diawali dan diakhiri tanda kurung siku [ ... ].");
-          return;
-        }
-        globalData = parsed.map(normalizeRecord);
-        populateDropdowns();
-        recalculateAllStats();
-        syncTextareaWithData();
-        renderTable();
-        renderEmployeeManagerList();
-        renderAdminLogList();
-        setBannerStatus("warn", "Perubahan JSON diterapkan di sesi ini. Klik <strong>Download data.json Baru</strong> lalu ganti file <code>data.json</code> di GitHub.");
-      } catch (err) {
-        alert("Gagal membaca JSON: " + err.message);
-      }
-    }
-
-    function handleJsonFileUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const parsed = JSON.parse(String(e.target?.result || ""));
-          if (!Array.isArray(parsed)) {
-            alert("File JSON harus berisi array data karyawan [ ... ].");
-            return;
-          }
-          globalData = parsed.map(normalizeRecord);
-          recalculateAllStats();
-          populateDropdowns();
-          syncTextareaWithData();
-          renderTable();
-          renderEmployeeManagerList();
-          renderAdminLogList();
-          setBannerStatus("warn", `File <code>${file.name}</code> dimuat ke tampilan. Klik <strong>Download data.json Baru</strong> untuk menyimpannya sebelum upload ke GitHub.`);
-        } catch (err) {
-          alert("File JSON tidak valid: " + err.message);
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = "";
-    }
-
-    function tambahKeterlambatan() {
-      const empId = parseInt(document.getElementById("input-karyawan").value, 10);
-      const tgl = document.getElementById("input-tanggal").value;
-      const shift = document.getElementById("input-shift").value;
-      const jamMasuk = document.getElementById("input-jam-masuk").value;
-      const jamMid = shift === "MID" ? (document.getElementById("input-jam-mid").value || "11:00") : null;
-      const menit = parseInt(document.getElementById("input-menit").value, 10);
-
-      if (!menit || menit <= 0) {
-        alert("Masukkan menit keterlambatan yang valid (lebih dari 0).");
-        return;
-      }
-
-      const emp = globalData.find(e => Number(e.id) === empId);
-      if (emp) {
-        if (!Array.isArray(emp.log)) emp.log = [];
-        const logEntry = { tgl, shift, menit };
-        if (jamMasuk) logEntry.jam = jamMasuk;
-        if (shift === "MID" && jamMid) logEntry.jam_jadwal_mid = jamMid;
-        emp.log.push(logEntry);
-        recalculateEmployeeStats(emp);
-
-        document.getElementById("input-menit").value = "";
-        document.getElementById("input-jam-masuk").value = "";
-        syncTextareaWithData();
-        renderTable();
-        setBannerStatus("warn", `Data ${emp.nama} (+${menit} menit) ditambahkan. Klik <strong>Download data.json Baru</strong> lalu unggah ke GitHub.`);
-        alert(`Berhasil menambahkan ${menit} menit telat untuk ${emp.nama}${shift === "MID" ? " (MID " + jamMid + ")" : ""}. Klik 'Download data.json Baru' lalu ganti data.json di GitHub.`);
-      }
-    }
-
-    function downloadJsonFile() {
-      recalculateAllStats();
-      const formattedJson = JSON.stringify(globalData, null, 2);
-      const blob = new Blob([formattedJson], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "data.json";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function copyWaRecap() {
-      const totalDenda = globalData.reduce((acc, curr) => acc + (Number(curr.denda) || 0), 0);
-      let text = `📢 *REKAP KETERLAMBATAN SCOOTER (DESEMBER 2026)*
-`;
-      text += `-------------------------------------------
-`;
-      const telatList = globalData.filter(e => (Number(e.telat_menit) || 0) > 0);
-      if (telatList.length === 0) {
-        text += `Belum ada keterlambatan tercatat.
-`;
-      } else {
-        telatList.forEach(e => {
-          text += `• *${e.nama}* (${e.divisi}): ${e.telat_menit} mnt (${e.kejadian}x) -> Denda Rp ${Number(e.denda || 0).toLocaleString("id-ID")}
-`;
-        });
-      }
-      text += `-------------------------------------------
-`;
-      text += `💰 *TOTAL DENDA TERKUMPUL: Rp ${totalDenda.toLocaleString("id-ID")}*
-`;
-      text += `📌 *Cek rincian lengkap:* ${window.location.href}`;
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          alert("Teks rekap WhatsApp berhasil disalin! Silakan tempel di grup WhatsApp.");
-        }).catch(() => {
-          fallbackCopyText(text);
-        });
-      } else {
-        fallbackCopyText(text);
-      }
-    }
-
-    function fallbackCopyText(text) {
-      const helper = document.createElement("textarea");
-      helper.value = text;
-      document.body.appendChild(helper);
-      helper.select();
-      document.execCommand("copy");
-      helper.remove();
-      alert("Teks rekap WhatsApp berhasil disalin! Silakan tempel di grup WhatsApp.");
-    }
-
-    function showDetail(id) {
-      const item = globalData.find(e => Number(e.id) === Number(id));
-      if (!item) return;
-
-      document.getElementById("modal-nama").innerText = item.nama;
-      document.getElementById("modal-divisi").innerText = `Divisi: ${item.divisi} | Total Denda: Rp ${Number(item.denda || 0).toLocaleString("id-ID")}`;
-
-      const content = document.getElementById("modal-content");
-      if (!item.log || item.log.length === 0) {
-        content.innerHTML = `
-          <div class="text-center py-4 space-y-2">
-            <p class="text-xs text-slate-400">Belum ada catatan keterlambatan untuk ${item.nama}.</p>
-            ${isAdmin ? `<button type="button" onclick="prepareRecreateLog(${item.id})" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-[11px] px-3 py-1.5 rounded-lg inline-flex items-center gap-1 transition"><i class="fa-solid fa-plus"></i> Buat Log Baru</button>` : ""}
-          </div>
-        `;
-      } else {
-        content.innerHTML = item.log.map((l, idx) => `
-          <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 flex justify-between items-center gap-2 text-xs">
-            <div>
-              <div class="font-bold text-slate-800">#${idx + 1} • ${l.tgl || "-"} (${l.shift || "-"}${l.jam_jadwal_mid ? " " + l.jam_jadwal_mid : ""})</div>
-              <div class="text-[10px] text-slate-500">${l.jam ? "Jam Masuk: " + l.jam : "Shift Regular"}${l.jam_jadwal_mid ? " • Jadwal MID: " + l.jam_jadwal_mid : ""}</div>
+            <textarea id="jsonEditor" spellcheck="false"></textarea>
+            <div class="admin-actions">
+                <button class="btn-action btn-save" onclick="saveDraftJson()">💾 Simpan Draf Admin</button>
+                <button class="btn-action btn-extract" onclick="extractToUserPanel()">⚡ Extract ke User Panel</button>
+                <button class="btn-action btn-reset" onclick="resetToDefault()">🔄 Reset Standard</button>
             </div>
-            <div class="flex items-center gap-2.5 shrink-0">
-              <div class="text-right">
-                <span class="font-bold text-rose-600">+${l.menit} Menit</span>
-                <div class="text-[10px] text-slate-400">Rp ${((Number(l.menit) || 0) * TARIF_PER_MENIT).toLocaleString("id-ID")}</div>
-              </div>
-              ${isAdmin ? `
-                <button type="button" onclick="hapusLogItem(${item.id}, ${idx}, true)" class="bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 px-2 py-1.5 rounded-lg text-[10px] font-bold transition" title="Hapus log yang salah">
-                  <i class="fa-solid fa-trash-can"></i>
-                </button>
-              ` : ""}
-            </div>
-          </div>
-        `).join("") + (isAdmin ? `
-          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-            <button type="button" onclick="hapusSemuaLogKaryawan(${item.id}, true)" class="text-[11px] text-rose-600 hover:underline font-semibold">
-              Hapus semua log ${item.nama}
-            </button>
-            <button type="button" onclick="prepareRecreateLog(${item.id})" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-[11px] px-3 py-1.5 rounded-lg inline-flex items-center gap-1 transition">
-              <i class="fa-solid fa-plus"></i> Buat Ulang Log
-            </button>
-          </div>
-        ` : "");
-      }
-
-      document.getElementById("modal-detail").classList.remove("hidden");
-    }
-
-    function closeModal() {
-      document.getElementById("modal-detail").classList.add("hidden");
-    }
-
-    loadDataFromJson();
-
-    // --- Pembuat File ZIP murni (CRC32 + ZIP Local File Header & Central Directory) ---
-    const CRC32_TABLE = (() => {
-      const table = new Uint32Array(256);
-      for (let i = 0; i < 256; i++) {
-        let c = i;
-        for (let k = 0; k < 8; k++) {
-          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-        }
-        table[i] = c >>> 0;
-      }
-      return table;
-    })();
-
-    function computeCrc32(bytes) {
-      let crc = 0xFFFFFFFF;
-      for (let i = 0; i < bytes.length; i++) {
-        crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
-      }
-      return (crc ^ 0xFFFFFFFF) >>> 0;
-    }
-
-    function createSingleFileZipBlob(filename, textContent) {
-      const encoder = new TextEncoder();
-      const nameBytes = encoder.encode(filename);
-      const dataBytes = encoder.encode(textContent);
-      const crc = computeCrc32(dataBytes);
-      const size = dataBytes.length;
-
-      // Local File Header (30 bytes + name)
-      const localHeader = new Uint8Array(30 + nameBytes.length);
-      const lhView = new DataView(localHeader.buffer);
-      lhView.setUint32(0, 0x04034b50, true);
-      lhView.setUint16(4, 20, true);
-      lhView.setUint16(6, 0x0800, true); // UTF-8
-      lhView.setUint16(8, 0, true); // Store (0)
-      lhView.setUint16(10, 0, true);
-      lhView.setUint16(12, 0x0021, true);
-      lhView.setUint32(14, crc, true);
-      lhView.setUint32(18, size, true);
-      lhView.setUint32(22, size, true);
-      lhView.setUint16(26, nameBytes.length, true);
-      lhView.setUint16(28, 0, true);
-      localHeader.set(nameBytes, 30);
-
-      // Central Directory Header (46 bytes + name)
-      const centralHeader = new Uint8Array(46 + nameBytes.length);
-      const chView = new DataView(centralHeader.buffer);
-      chView.setUint32(0, 0x02014b50, true);
-      chView.setUint16(4, 20, true);
-      chView.setUint16(6, 20, true);
-      chView.setUint16(8, 0x0800, true); // UTF-8
-      chView.setUint16(10, 0, true); // Store (0)
-      chView.setUint16(12, 0, true);
-      chView.setUint16(14, 0x0021, true);
-      chView.setUint32(16, crc, true);
-      chView.setUint32(20, size, true);
-      chView.setUint32(24, size, true);
-      chView.setUint16(28, nameBytes.length, true);
-      chView.setUint16(30, 0, true);
-      chView.setUint16(32, 0, true);
-      chView.setUint16(34, 0, true);
-      chView.setUint16(36, 0, true);
-      chView.setUint32(38, 0, true);
-      chView.setUint32(42, 0, true); // offset 0
-      centralHeader.set(nameBytes, 46);
-
-      // End of Central Directory Record (22 bytes)
-      const eocd = new Uint8Array(22);
-      const eocdView = new DataView(eocd.buffer);
-      eocdView.setUint32(0, 0x06054b50, true);
-      eocdView.setUint16(4, 0, true);
-      eocdView.setUint16(6, 0, true);
-      eocdView.setUint16(8, 1, true);
-      eocdView.setUint16(10, 1, true);
-      eocdView.setUint32(12, centralHeader.length, true);
-      eocdView.setUint32(16, localHeader.length + dataBytes.length, true);
-      eocdView.setUint16(20, 0, true);
-
-      return new Blob([localHeader, dataBytes, centralHeader, eocd], { type: "application/zip" });
-    }
-
-    function getFormattedJsonText() {
-      recalculateAllStats();
-      return JSON.stringify(globalData, null, 2) + "\n";
-    }
-
-    function downloadJsonZip() {
-      const jsonText = getFormattedJsonText();
-      const zipBlob = createSingleFileZipBlob("data.json", jsonText);
-      const url = URL.createObjectURL(zipBlob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "data-json-update.zip";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setBannerStatus("ok", "File <code>data-json-update.zip</code> (berisi <code>data.json</code>) berhasil dibuat. Ekstrak atau unggah langsung.");
-    }
-
-    async function copyJsonOnly() {
-      const text = JSON.stringify(globalData, null, 2);
-      try {
-        await navigator.clipboard.writeText(text);
-        setBannerStatus("ok", "Isi <code>data.json</code> tersalin! Anda bisa langsung tempel di editor GitHub atau kotak tempel JSON.");
-        alert("JSON berhasil disalin ke clipboard! Siap di-paste.");
-      } catch (err) {
-        fallbackCopyText(text);
-      }
-    }
-
-    async function copyZipBase64() {
-      const jsonText = getFormattedJsonText();
-      const zipBlob = createSingleFileZipBlob("data.json", jsonText);
-      const buffer = await zipBlob.arrayBuffer();
-      const bytes = new Uint8Array(buffer);
-      let binary = "";
-      for (let i = 0; i < bytes.length; i += 0x8000) {
-        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-      }
-      const b64 = btoa(binary);
-      const dataUrl = "data:application/zip;base64," + b64;
-      try {
-        await navigator.clipboard.writeText(dataUrl);
-        setBannerStatus("ok", "Paket ZIP (Base64 data URL) tersalin ke clipboard.");
-        alert("Data ZIP (Base64) berhasil disalin ke clipboard!");
-      } catch (err) {
-        fallbackCopyText(dataUrl);
-      }
-    }
-
-
-    function getNextEmployeeId() {
-      const maxId = globalData.reduce((m, e) => Math.max(m, Number(e.id) || 0), 0);
-      return maxId + 1;
-    }
-
-    function tambahPengguna(event) {
-      if (event) event.preventDefault();
-      const namaInput = document.getElementById("new-emp-nama");
-      const divInput = document.getElementById("new-emp-divisi");
-      const cleanName = String(namaInput?.value || "").trim().toUpperCase();
-      const cleanDiv = String(divInput?.value || "BAR").trim().toUpperCase() || "BAR";
-
-      if (!cleanName) {
-        alert("Masukkan nama pengguna terlebih dahulu.");
-        namaInput?.focus();
-        return;
-      }
-
-      const duplicate = globalData.find(e => String(e.nama || "").toUpperCase() === cleanName);
-      if (duplicate) {
-        const proceed = window.confirm(`Nama "${cleanName}" sudah ada di daftar (${duplicate.divisi}). Tetap tambahkan sebagai entri baru?`);
-        if (!proceed) return;
-      }
-
-      const newEmp = recalculateEmployeeStats({
-        id: getNextEmployeeId(),
-        nama: cleanName,
-        divisi: cleanDiv,
-        telat_menit: 0,
-        kejadian: 0,
-        denda: 0,
-        log: []
-      });
-
-      globalData.push(newEmp);
-      if (namaInput) namaInput.value = "";
-
-      populateDropdowns();
-      syncTextareaWithData();
-      renderTable();
-      renderEmployeeManagerList();
-      renderAdminLogList();
-      setBannerStatus("warn", `Pengguna baru <strong>${cleanName}</strong> (${cleanDiv}) ditambahkan. Klik <strong>Download data.json Baru</strong> atau <strong>Download ZIP JSON</strong> lalu unggah ke GitHub.`);
-    }
-
-    function updateNamaPengguna(empId) {
-      const emp = globalData.find(e => Number(e.id) === Number(empId));
-      if (!emp) return;
-
-      const inputEl = document.getElementById(`edit-nama-${empId}`);
-      const divEl = document.getElementById(`edit-div-${empId}`);
-      const nextNama = String(inputEl?.value || "").trim().toUpperCase();
-      const nextDiv = String(divEl?.value || emp.divisi || "BAR").trim().toUpperCase() || "BAR";
-
-      if (!nextNama) {
-        alert("Nama pengguna tidak boleh kosong.");
-        inputEl?.focus();
-        return;
-      }
-
-      const prevNama = emp.nama;
-      emp.nama = nextNama;
-      emp.divisi = nextDiv;
-      recalculateEmployeeStats(emp);
-
-      populateDropdowns();
-      syncTextareaWithData();
-      renderTable();
-      renderEmployeeManagerList();
-      renderAdminLogList();
-      setBannerStatus("warn", `Nama pengguna diperbarui: <strong>${prevNama}</strong> &rarr; <strong>${nextNama}</strong> (${nextDiv}). Jangan lupa unduh/salin <code>data.json</code> baru.`);
-      alert(`Nama pengguna berhasil diupdate menjadi ${nextNama} (${nextDiv}).`);
-    }
-
-    function kurangiPengguna(empId) {
-      const idx = globalData.findIndex(e => Number(e.id) === Number(empId));
-      if (idx === -1) return;
-
-      const emp = globalData[idx];
-      const logCount = Array.isArray(emp.log) ? emp.log.length : 0;
-      const warnExtra = logCount > 0
-        ? ` Pengguna ini memiliki ${logCount} catatan log (${emp.telat_menit} mnt, denda Rp ${Number(emp.denda || 0).toLocaleString("id-ID")}) yang juga akan ikut terhapus dari daftar.`
-        : "";
-
-      const ok = window.confirm(`Kurangi/hapus pengguna "${emp.nama}" (${emp.divisi}) dari daftar?${warnExtra}`);
-      if (!ok) return;
-
-      const removedName = emp.nama;
-      globalData.splice(idx, 1);
-
-      populateDropdowns();
-      syncTextareaWithData();
-      renderTable();
-      renderEmployeeManagerList();
-      renderAdminLogList();
-      setBannerStatus("warn", `Pengguna <strong>${removedName}</strong> dihapus dari daftar. Klik <strong>Download data.json Baru</strong> atau <strong>Download ZIP JSON</strong> untuk menyimpan perubahan.`);
-    }
-
-    function renderEmployeeManagerList() {
-      const container = document.getElementById("admin-employee-manager-list");
-      const countEl = document.getElementById("admin-emp-count");
-      if (countEl) {
-        countEl.innerText = `${globalData.length} Pengguna`;
-      }
-      if (!container) return;
-
-      if (globalData.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-400 bg-slate-900 border border-slate-800 rounded-lg p-3 text-center">Belum ada pengguna di daftar. Silakan tambahkan pengguna baru di atas.</div>`;
-        return;
-      }
-
-      container.innerHTML = globalData.map((emp, idx) => `
-        <div class="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
-            <span class="text-[11px] font-mono text-slate-500 w-6">#${idx + 1}</span>
-            <input type="text" id="edit-nama-${emp.id}" value="${String(emp.nama || "").replace(/"/g, "&quot;")}" aria-label="Nama ${emp.nama}" class="bg-slate-950 border border-slate-700 rounded-md px-2.5 py-1 text-white font-semibold uppercase text-xs w-36 sm:w-44 focus:outline-none focus:border-amber-500">
-            <select id="edit-div-${emp.id}" class="bg-slate-950 border border-slate-700 rounded-md px-2 py-1 text-slate-200 text-xs focus:outline-none focus:border-amber-500">
-              <option value="BAR" ${emp.divisi === "BAR" ? "selected" : ""}>BAR</option>
-              <option value="KITCHEN" ${emp.divisi === "KITCHEN" ? "selected" : ""}>KITCHEN</option>
-            </select>
-            <span class="text-[10px] text-slate-400">${emp.kejadian || 0}x telat • ${emp.telat_menit || 0} mnt</span>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="updateNamaPengguna(${emp.id})" class="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 transition" title="Simpan perubahan nama pengguna">
-              <i class="fa-solid fa-check"></i> Update
-            </button>
-            <button type="button" onclick="kurangiPengguna(${emp.id})" class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 transition" title="Kurangi/hapus pengguna dari daftar">
-              <i class="fa-solid fa-user-minus"></i> Kurangi
-            </button>
-          </div>
         </div>
-      `).join("");
-    }
 
-
-    function xmlEscape(val) {
-      return String(val ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function buildWorkbookXml() {
-      recalculateAllStats();
-
-      // Sheet 1: REKAPITULASI
-      let rekapRows = `
-        <Row ss:Height="26">
-          <Cell ss:StyleID="TitleStyle" ss:MergeAcross="7"><Data ss:Type="String">SCOOTER OPERATIONS — REKAPITULASI KETERLAMBATAN &amp; POTONGAN DENDA (DESEMBER 2026)</Data></Cell>
-        </Row>
-        <Row ss:Height="20">
-          <Cell ss:StyleID="BoldStyle"><Data ss:Type="String">Tarif / Menit:</Data></Cell>
-          <Cell ss:StyleID="CurrencyBold"><Data ss:Type="Number">${TARIF_PER_MENIT}</Data></Cell>
-          <Cell ss:StyleID="MetaStyle" ss:MergeAcross="5"><Data ss:Type="String">Periode: Desember 2026 | Dihasilkan otomatis dari data.json</Data></Cell>
-        </Row>
-        <Row ss:Height="22">
-          <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">No</Data></Cell>
-          <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">ID</Data></Cell>
-          <Cell ss:StyleID="HeaderLeft"><Data ss:Type="String">Nama Karyawan</Data></Cell>
-          <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">Divisi</Data></Cell>
-          <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">Frekuensi</Data></Cell>
-          <Cell ss:StyleID="HeaderRight"><Data ss:Type="String">Total Menit</Data></Cell>
-          <Cell ss:StyleID="HeaderRight"><Data ss:Type="String">Total Potongan</Data></Cell>
-          <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">Status</Data></Cell>
-        </Row>
-      `;
-
-      const startRow = 4;
-      globalData.forEach((emp, i) => {
-        const r = startRow + i;
-        const menit = Number(emp.telat_menit) || 0;
-        const kejadian = Number(emp.kejadian) || 0;
-        const isLate = menit > 0;
-        rekapRows += `
-          <Row ss:Height="20">
-            <Cell ss:StyleID="CellCenter"><Data ss:Type="Number">${i + 1}</Data></Cell>
-            <Cell ss:StyleID="CellCenter"><Data ss:Type="Number">${Number(emp.id) || (i + 1)}</Data></Cell>
-            <Cell ss:StyleID="CellBoldLeft"><Data ss:Type="String">${xmlEscape(emp.nama)}</Data></Cell>
-            <Cell ss:StyleID="CellCenter"><Data ss:Type="String">${xmlEscape(emp.divisi)}</Data></Cell>
-            <Cell ss:StyleID="CellCenter"><Data ss:Type="Number">${kejadian}</Data></Cell>
-            <Cell ss:StyleID="NumRight"><Data ss:Type="Number">${menit}</Data></Cell>
-            <Cell ss:StyleID="${isLate ? "AlertCurrency" : "CurrencyCell"}" ss:Formula="=RC[-1]*R2C2"><Data ss:Type="Number">${menit * TARIF_PER_MENIT}</Data></Cell>
-            <Cell ss:StyleID="${isLate ? "AlertBadge" : "OkBadge"}" ss:Formula='=IF(RC[-2]&gt;0,"POTONGAN","NIHIL")'><Data ss:Type="String">${isLate ? "POTONGAN" : "NIHIL"}</Data></Cell>
-          </Row>
-        `;
-      });
-
-      const endRow = startRow + globalData.length - 1;
-      rekapRows += `
-        <Row ss:Height="23">
-          <Cell ss:StyleID="TotalLabel" ss:MergeAcross="3"><Data ss:Type="String">TOTAL KESELURUHAN</Data></Cell>
-          <Cell ss:StyleID="TotalCenter" ss:Formula="=SUM(R${startRow}C5:R${endRow}C5)"><Data ss:Type="Number">0</Data></Cell>
-          <Cell ss:StyleID="TotalRight" ss:Formula="=SUM(R${startRow}C6:R${endRow}C6)"><Data ss:Type="Number">0</Data></Cell>
-          <Cell ss:StyleID="TotalCurrency" ss:Formula="=SUM(R${startRow}C7:R${endRow}C7)"><Data ss:Type="Number">0</Data></Cell>
-          <Cell ss:StyleID="TotalCenter"><Data ss:Type="String">-</Data></Cell>
-        </Row>
-      `;
-
-      // Sheet 2: SLIP INDIVIDU (terstruktur perlembar slip dalam satu sheet cetak)
-      let slipRows = "";
-      globalData.forEach((emp, idx) => {
-        const logs = Array.isArray(emp.log) ? emp.log : [];
-        slipRows += `
-          <Row ss:Height="22">
-            <Cell ss:StyleID="TitleStyle" ss:MergeAcross="4"><Data ss:Type="String">SLIP POTONGAN KETERLAMBATAN — ${xmlEscape(emp.nama)} (${xmlEscape(emp.divisi)})</Data></Cell>
-          </Row>
-          <Row ss:Height="18">
-            <Cell ss:StyleID="MetaStyle" ss:MergeAcross="4"><Data ss:Type="String">Periode: Desember 2026 | ID: ${xmlEscape(emp.id || (idx + 1))} | Tarif: Rp ${TARIF_PER_MENIT.toLocaleString("id-ID")}/mnt</Data></Cell>
-          </Row>
-          <Row ss:Height="20">
-            <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">No</Data></Cell>
-            <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">Tanggal</Data></Cell>
-            <Cell ss:StyleID="HeaderLeft"><Data ss:Type="String">Shift &amp; Keterangan</Data></Cell>
-            <Cell ss:StyleID="HeaderRight"><Data ss:Type="String">Menit</Data></Cell>
-            <Cell ss:StyleID="HeaderRight"><Data ss:Type="String">Potongan</Data></Cell>
-          </Row>
-        `;
-
-        if (logs.length === 0) {
-          slipRows += `
-            <Row ss:Height="19">
-              <Cell ss:StyleID="CellCenter"><Data ss:Type="String">-</Data></Cell>
-              <Cell ss:StyleID="CellCenter"><Data ss:Type="String">-</Data></Cell>
-              <Cell ss:StyleID="CellLeft"><Data ss:Type="String">Tidak ada catatan keterlambatan</Data></Cell>
-              <Cell ss:StyleID="NumRight"><Data ss:Type="Number">0</Data></Cell>
-              <Cell ss:StyleID="CurrencyCell"><Data ss:Type="Number">0</Data></Cell>
-            </Row>
-          `;
-        } else {
-          logs.forEach((lg, lIdx) => {
-            const menitItem = Number(lg.menit) || 0;
-            const ketShift = `${lg.shift || "-"}${lg.jam_jadwal_mid ? " (" + lg.jam_jadwal_mid + ")" : lg.jam_jadwal_acuan ? " (" + lg.jam_jadwal_acuan + ")" : ""}${lg.jam ? " • Masuk " + lg.jam : ""}`;
-            slipRows += `
-              <Row ss:Height="19">
-                <Cell ss:StyleID="CellCenter"><Data ss:Type="Number">${lIdx + 1}</Data></Cell>
-                <Cell ss:StyleID="CellCenter"><Data ss:Type="String">${xmlEscape(lg.tgl || "-")}</Data></Cell>
-                <Cell ss:StyleID="CellLeft"><Data ss:Type="String">${xmlEscape(ketShift)}</Data></Cell>
-                <Cell ss:StyleID="NumRight"><Data ss:Type="Number">${menitItem}</Data></Cell>
-                <Cell ss:StyleID="AlertCurrency"><Data ss:Type="Number">${menitItem * TARIF_PER_MENIT}</Data></Cell>
-              </Row>
-            `;
-          });
-        }
-
-        const totalMntEmp = Number(emp.telat_menit) || 0;
-        const totalDndEmp = totalMntEmp * TARIF_PER_MENIT;
-        slipRows += `
-          <Row ss:Height="22">
-            <Cell ss:StyleID="TotalLabel" ss:MergeAcross="2"><Data ss:Type="String">TOTAL POTONGAN ${xmlEscape(emp.nama)}</Data></Cell>
-            <Cell ss:StyleID="TotalRight"><Data ss:Type="Number">${totalMntEmp}</Data></Cell>
-            <Cell ss:StyleID="TotalCurrency"><Data ss:Type="Number">${totalDndEmp}</Data></Cell>
-          </Row>
-          <Row ss:Height="12"></Row>
-        `;
-      });
-
-      // Sheet 3+: Satu sheet khusus perlembar slip individu (1 lembar per orang)
-      const perPersonSheets = globalData.map((emp, idx) => {
-        const safeSheetName = xmlEscape(`${String(emp.nama || "KARYAWAN").slice(0, 22)}_${idx + 1}`);
-        const logs = Array.isArray(emp.log) ? emp.log : [];
-        let rowsXml = `
-          <Row ss:Height="24">
-            <Cell ss:StyleID="TitleStyle" ss:MergeAcross="4"><Data ss:Type="String">SLIP POTONGAN KETERLAMBATAN — ${xmlEscape(emp.nama)}</Data></Cell>
-          </Row>
-          <Row ss:Height="19">
-            <Cell ss:StyleID="MetaStyle" ss:MergeAcross="4"><Data ss:Type="String">Divisi: ${xmlEscape(emp.divisi)} | Periode: Desember 2026 | Tarif: Rp ${TARIF_PER_MENIT.toLocaleString("id-ID")}/mnt</Data></Cell>
-          </Row>
-          <Row ss:Height="21">
-            <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">No</Data></Cell>
-            <Cell ss:StyleID="HeaderCenter"><Data ss:Type="String">Tanggal</Data></Cell>
-            <Cell ss:StyleID="HeaderLeft"><Data ss:Type="String">Shift &amp; Jam</Data></Cell>
-            <Cell ss:StyleID="HeaderRight"><Data ss:Type="String">Menit</Data></Cell>
-            <Cell ss:StyleID="HeaderRight"><Data ss:Type="String">Potongan</Data></Cell>
-          </Row>
-        `;
-        if (logs.length === 0) {
-          rowsXml += `
-            <Row ss:Height="20">
-              <Cell ss:StyleID="CellCenter"><Data ss:Type="String">-</Data></Cell>
-              <Cell ss:StyleID="CellCenter"><Data ss:Type="String">-</Data></Cell>
-              <Cell ss:StyleID="CellLeft"><Data ss:Type="String">Tidak ada keterlambatan</Data></Cell>
-              <Cell ss:StyleID="NumRight"><Data ss:Type="Number">0</Data></Cell>
-              <Cell ss:StyleID="CurrencyCell"><Data ss:Type="Number">0</Data></Cell>
-            </Row>
-          `;
-        } else {
-          logs.forEach((lg, lIdx) => {
-            const m = Number(lg.menit) || 0;
-            const ket = `${lg.shift || "-"}${lg.jam_jadwal_mid ? " (" + lg.jam_jadwal_mid + ")" : lg.jam_jadwal_acuan ? " (" + lg.jam_jadwal_acuan + ")" : ""}${lg.jam ? " • Masuk " + lg.jam : ""}`;
-            rowsXml += `
-              <Row ss:Height="20">
-                <Cell ss:StyleID="CellCenter"><Data ss:Type="Number">${lIdx + 1}</Data></Cell>
-                <Cell ss:StyleID="CellCenter"><Data ss:Type="String">${xmlEscape(lg.tgl || "-")}</Data></Cell>
-                <Cell ss:StyleID="CellLeft"><Data ss:Type="String">${xmlEscape(ket)}</Data></Cell>
-                <Cell ss:StyleID="NumRight"><Data ss:Type="Number">${m}</Data></Cell>
-                <Cell ss:StyleID="AlertCurrency"><Data ss:Type="Number">${m * TARIF_PER_MENIT}</Data></Cell>
-              </Row>
-            `;
-          });
-        }
-        const totalM = Number(emp.telat_menit) || 0;
-        rowsXml += `
-          <Row ss:Height="23">
-            <Cell ss:StyleID="TotalLabel" ss:MergeAcross="2"><Data ss:Type="String">TOTAL POTONGAN</Data></Cell>
-            <Cell ss:StyleID="TotalRight"><Data ss:Type="Number">${totalM}</Data></Cell>
-            <Cell ss:StyleID="TotalCurrency"><Data ss:Type="Number">${totalM * TARIF_PER_MENIT}</Data></Cell>
-          </Row>
-        `;
-        return `
-          <Worksheet ss:Name="${safeSheetName}">
-            <Table>
-              <Column ss:Width="42"/>
-              <Column ss:Width="95"/>
-              <Column ss:Width="210"/>
-              <Column ss:Width="85"/>
-              <Column ss:Width="115"/>
-              ${rowsXml}
-            </Table>
-          </Worksheet>
-        `;
-      }).join("");
-
-      return `<?xml version="1.0" encoding="UTF-8"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
-  xmlns:o="urn:schemas-microsoft-com:office:office"
-  xmlns:x="urn:schemas-microsoft-com:office:excel"
-  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  <Styles>
-    <Style ss:ID="Default" ss:Name="Normal">
-      <Alignment ss:Vertical="Center"/>
-      <Font ss:FontName="Calibri" ss:Size="10" ss:Color="#0F172A"/>
-    </Style>
-    <Style ss:ID="TitleStyle">
-      <Font ss:FontName="Calibri" ss:Size="12" ss:Bold="1" ss:Color="#FFFFFF"/>
-      <Interior ss:Color="#1E293B" ss:Pattern="Solid"/>
-    </Style>
-    <Style ss:ID="MetaStyle">
-      <Font ss:FontName="Calibri" ss:Size="9" ss:Italic="1" ss:Color="#475569"/>
-      <Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/>
-    </Style>
-    <Style ss:ID="BoldStyle">
-      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>
-    </Style>
-    <Style ss:ID="HeaderCenter">
-      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/>
-      <Interior ss:Color="#334155" ss:Pattern="Solid"/>
-      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders>
-    </Style>
-    <Style ss:ID="HeaderLeft">
-      <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
-      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/>
-      <Interior ss:Color="#334155" ss:Pattern="Solid"/>
-      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders>
-    </Style>
-    <Style ss:ID="HeaderRight">
-      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
-      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/>
-      <Interior ss:Color="#334155" ss:Pattern="Solid"/>
-      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/></Borders>
-    </Style>
-    <Style ss:ID="CellCenter">
-      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders>
-    </Style>
-    <Style ss:ID="CellLeft">
-      <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
-      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders>
-    </Style>
-    <Style ss:ID="CellBoldLeft">
-      <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
-      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>
-      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders>
-    </Style>
-    <Style ss:ID="NumRight">
-      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
-      <NumberFormat ss:Format="#,##0&quot; mnt&quot;"/>
-      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders>
-    </Style>
-    <Style ss:ID="CurrencyCell">
-      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
-      <NumberFormat ss:Format="&quot;Rp &quot;#,##0"/>
-      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E2E8F0"/></Borders>
-    </Style>
-    <Style ss:ID="CurrencyBold">
-      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
-      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>
-      <NumberFormat ss:Format="&quot;Rp &quot;#,##0"/>
-    </Style>
-    <Style ss:ID="AlertCurrency">
-      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
-      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#991B1B"/>
-      <Interior ss:Color="#FEF2F2" ss:Pattern="Solid"/>
-      <NumberFormat ss:Format="&quot;Rp &quot;#,##0"/>
-      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/></Borders>
-    </Style>
-    <Style ss:ID="AlertBadge">
-      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-      <Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1" ss:Color="#991B1B"/>
-      <Interior ss:Color="#FEF2F2" ss:Pattern="Solid"/>
-      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#FECACA"/></Borders>
-    </Style>
-    <Style ss:ID="OkBadge">
-      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-      <Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1" ss:Color="#166534"/>
-      <Interior ss:Color="#F0FDF4" ss:Pattern="Solid"/>
-      <Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BBF7D0"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BBF7D0"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BBF7D0"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#BBF7D0"/></Borders>
-    </Style>
-    <Style ss:ID="TotalLabel">
-      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
-      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>
-      <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>
-      <Borders><Border ss:Position="Bottom" ss:LineStyle="Double" ss:Weight="2" ss:Color="#1E293B"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#1E293B"/></Borders>
-    </Style>
-    <Style ss:ID="TotalCenter">
-      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>
-      <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>
-      <Borders><Border ss:Position="Bottom" ss:LineStyle="Double" ss:Weight="2" ss:Color="#1E293B"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#1E293B"/></Borders>
-    </Style>
-    <Style ss:ID="TotalRight">
-      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
-      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>
-      <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>
-      <NumberFormat ss:Format="#,##0&quot; mnt&quot;"/>
-      <Borders><Border ss:Position="Bottom" ss:LineStyle="Double" ss:Weight="2" ss:Color="#1E293B"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#1E293B"/></Borders>
-    </Style>
-    <Style ss:ID="TotalCurrency">
-      <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>
-      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/>
-      <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>
-      <NumberFormat ss:Format="&quot;Rp &quot;#,##0"/>
-      <Borders><Border ss:Position="Bottom" ss:LineStyle="Double" ss:Weight="2" ss:Color="#1E293B"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#1E293B"/></Borders>
-    </Style>
-  </Styles>
-  <Worksheet ss:Name="REKAPITULASI">
-    <Table>
-      <Column ss:Width="40"/>
-      <Column ss:Width="45"/>
-      <Column ss:Width="135"/>
-      <Column ss:Width="85"/>
-      <Column ss:Width="75"/>
-      <Column ss:Width="85"/>
-      <Column ss:Width="115"/>
-      <Column ss:Width="85"/>
-      ${rekapRows}
-    </Table>
-  </Worksheet>
-  <Worksheet ss:Name="SLIP INDIVIDU">
-    <Table>
-      <Column ss:Width="42"/>
-      <Column ss:Width="95"/>
-      <Column ss:Width="210"/>
-      <Column ss:Width="85"/>
-      <Column ss:Width="115"/>
-      ${slipRows}
-    </Table>
-  </Worksheet>
-  ${perPersonSheets}
-</Workbook>`;
-    }
-
-    function exportExcelRekapDanSlip() {
-      const xml = buildWorkbookXml();
-      const blob = new Blob([xml], { type: "application/vnd.ms-excel;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "rekap-potongan-dan-slip-individu-desember-2026.xls";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setBannerStatus("ok", "File Excel lengkap (<code>REKAPITULASI</code> + <code>SLIP INDIVIDU</code> + sheet perlembar karyawan) berhasil diunduh.");
-    }
-
-    function cetakSlipPerlembar() {
-      recalculateAllStats();
-      const printWin = window.open("", "_blank", "width=820,height=900");
-      if (!printWin) {
-        alert("Izinkan pop-up browser untuk membuka halaman cetak slip individu perlembar.");
-        return;
-      }
-
-      const cardsHtml = globalData.map((emp, idx) => {
-        const logs = Array.isArray(emp.log) ? emp.log : [];
-        const totalMnt = Number(emp.telat_menit) || 0;
-        const totalDenda = Number(emp.denda) || hitungDendaDenganBatasHarian(logs, totalMnt);
-
-        const rowsHtml = logs.length === 0
-          ? `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:12px;">Tidak ada catatan keterlambatan pada periode ini.</td></tr>`
-          : logs.map((lg, i) => {
-              const m = Number(lg.menit) || 0;
-              const shiftTxt = `${lg.shift || "-"}${lg.jam_jadwal_mid ? " (" + lg.jam_jadwal_mid + ")" : lg.jam_jadwal_acuan ? " (" + lg.jam_jadwal_acuan + ")" : ""}${lg.jam ? " • Masuk " + lg.jam : ""}`;
-              return `
-                <tr>
-                  <td>${i + 1}</td>
-                  <td>${xmlEscape(lg.tgl || "-")}</td>
-                  <td>${xmlEscape(shiftTxt)}</td>
-                  <td style="text-align:right;font-weight:600;">+${m} mnt (Rp ${(m * TARIF_PER_MENIT).toLocaleString("id-ID")})</td>
-                </tr>
-              `;
-            }).join("");
-
-        return `
-          <div class="slip-page">
-            <div class="slip-header">
-              <div>
-                <div class="brand">SCOOTER OPERATIONS • SLIP POTONGAN KETERLAMBATAN</div>
-                <div class="sub">Periode: Desember 2026 • Tarif: Rp ${TARIF_PER_MENIT.toLocaleString("id-ID")}/mnt • Max: Rp ${MAX_POTONGAN_PER_HARI.toLocaleString("id-ID")}/hari</div>
-              </div>
-              <div class="badge">${xmlEscape(emp.divisi)}</div>
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">Total Akumulasi Denda</div>
+                <div class="metric-value red" id="totalDendaText">Rp 0</div>
             </div>
-            <div class="info-grid">
-              <div><strong>Nama:</strong> ${xmlEscape(emp.nama)}</div>
-              <div><strong>ID Karyawan:</strong> #${xmlEscape(emp.id || (idx + 1))}</div>
-              <div><strong>Frekuensi Telat:</strong> ${Number(emp.kejadian) || 0}x</div>
-              <div><strong>Total Menit:</strong> ${totalMnt} Menit</div>
+            <div class="metric-card">
+                <div class="metric-label">Total Menit Telat</div>
+                <div class="metric-value orange" id="totalMenitText">0 Menit</div>
             </div>
+            <div class="metric-card">
+                <div class="metric-label">Jumlah Kejadian</div>
+                <div class="metric-value" id="totalKejadianText">0 Kali</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Tarif Denda</div>
+                <div class="metric-value blue" id="tarifDendaText">Rp 1.000/mnt</div>
+                <div class="metric-sub">Max Rp 50.000/hari</div>
+            </div>
+        </div>
+
+        <div class="filter-card">
+            <input type="text" class="search-input" id="searchInput" placeholder="🔍 Cari nama karyawan..." oninput="renderUserPanel()">
+            <div class="select-group">
+                <select class="select-input" id="divisiFilter" onchange="renderUserPanel()">
+                    <option value="">Semua Divisi</option>
+                    <option value="BAR">BAR</option>
+                    <option value="KITCHEN">KITCHEN</option>
+                </select>
+                <select class="select-input" id="statusFilter" onchange="renderUserPanel()">
+                    <option value="">Semua Status</option>
+                    <option value="AKTIF">Aktif Telat</option>
+                    <option value="NIHIL">Nihil (0 Menit)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-container">
             <table>
-              <thead>
-                <tr>
-                  <th style="width:40px;">No</th>
-                  <th style="width:110px;">Tanggal</th>
-                  <th>Shift &amp; Keterangan</th>
-                  <th style="width:160px;text-align:right;">Telat &amp; Potongan</th>
-                </tr>
-              </thead>
-              <tbody>${rowsHtml}</tbody>
+                <thead>
+                    <tr>
+                        <th>KARYAWAN</th>
+                        <th>DIVISI</th>
+                        <th style="text-align: center;">FREKUENSI TELAT</th>
+                        <th style="text-align: right;">TOTAL MENIT</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeTableBody">
+                </tbody>
             </table>
-            <div class="slip-total">
-              <span>TOTAL POTONGAN DENDA</span>
-              <span>Rp ${totalDenda.toLocaleString("id-ID")}</span>
-            </div>
-            <div class="sign-row">
-              <div>Diserahkan / Diketahui,<br><br><strong>${xmlEscape(emp.nama)}</strong></div>
-              <div style="text-align:right;">Admin / Finance,<br><br><strong>Scooter Operations</strong></div>
-            </div>
-          </div>
-        `;
-      }).join("");
+        </div>
+    </div>
 
-      printWin.document.write(`
-        <!DOCTYPE html>
-        <html lang="id">
-        <head>
-          <meta charset="UTF-8">
-          <title>Slip Potongan Individu Perlembar — Scooter</title>
-          <style>
-            body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; padding: 16px; background: #f8fafc; }
-            .no-print { margin-bottom: 16px; text-align: right; }
-            .btn-print { background: #0f172a; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-            .slip-page { background: #fff; border: 2px solid #0f172a; border-radius: 10px; padding: 20px; max-width: 680px; margin: 0 auto 24px auto; page-break-after: always; }
-            .slip-page:last-child { page-break-after: auto; }
-            .slip-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px; }
-            .brand { font-weight: 800; font-size: 14px; }
-            .sub { font-size: 11px; color: #475569; margin-top: 2px; }
-            .badge { background: #1e293b; color: #fbbf24; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 6px; }
-            .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 12px; margin-bottom: 12px; }
-            table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
-            th, td { border: 1px solid #cbd5e1; padding: 7px 8px; }
-            th { background: #f1f5f9; text-align: left; font-size: 11px; }
-            .slip-total { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 8px; }
-            .sign-row { display: flex; justify-content: space-between; margin-top: 22px; font-size: 11px; color: #334155; }
-            @media print {
-              body { background: #fff; padding: 0; }
-              .no-print { display: none; }
-              .slip-page { border: 1.5px solid #0f172a; margin: 0; max-width: 100%; border-radius: 0; }
+    <div class="toast" id="toastMsg">Notifikasi</div>
+
+    <script>
+        const initialDefaultData = [
+  {
+    "id": 1,
+    "nama": "ALVIN",
+    "divisi": "BAR",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 2,
+    "nama": "SEM",
+    "divisi": "BAR",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 3,
+    "nama": "VICKY",
+    "divisi": "BAR",
+    "telat_menit": 13,
+    "kejadian": 1,
+    "denda": 13000,
+    "log": [
+      {
+        "tgl": "2026-12-04",
+        "shift": "PAGI",
+        "menit": 13,
+        "jam": "07:43"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "nama": "RITO",
+    "divisi": "BAR",
+    "telat_menit": 21,
+    "kejadian": 2,
+    "denda": 21000,
+    "log": [
+      {
+        "tgl": "2026-12-03",
+        "shift": "SORE",
+        "menit": 11,
+        "jam": "15:41",
+        "jam_jadwal_acuan": "15:30"
+      },
+      {
+        "tgl": "2026-12-04",
+        "shift": "SORE",
+        "menit": 10,
+        "jam": "15:40"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "nama": "KIBO",
+    "divisi": "BAR",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 6,
+    "nama": "AJI",
+    "divisi": "BAR",
+    "telat_menit": 5,
+    "kejadian": 1,
+    "denda": 5000,
+    "log": [
+      {
+        "tgl": "2026-12-03",
+        "shift": "PAGI",
+        "menit": 5,
+        "jam": "07:35",
+        "jam_jadwal_acuan": "07:30"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "nama": "MEGA",
+    "divisi": "BAR",
+    "telat_menit": 2,
+    "kejadian": 1,
+    "denda": 2000,
+    "log": [
+      {
+        "tgl": "2026-12-04",
+        "shift": "SORE",
+        "menit": 2,
+        "jam": "15:32"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "nama": "FEBY",
+    "divisi": "BAR",
+    "telat_menit": 4,
+    "kejadian": 1,
+    "denda": 4000,
+    "log": [
+      {
+        "tgl": "2026-12-04",
+        "shift": "SORE",
+        "menit": 4,
+        "jam": "15:34"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "nama": "ZAN",
+    "divisi": "BAR",
+    "telat_menit": 23,
+    "kejadian": 1,
+    "denda": 23000,
+    "log": [
+      {
+        "tgl": "2026-12-04",
+        "shift": "PAGI",
+        "menit": 23,
+        "jam": "07:53"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "nama": "GILANG",
+    "divisi": "BAR",
+    "telat_menit": 12,
+    "kejadian": 1,
+    "denda": 12000,
+    "log": [
+      {
+        "tgl": "2026-12-03",
+        "shift": "SORE",
+        "menit": 12,
+        "jam": "15:42",
+        "jam_jadwal_acuan": "15:30"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "nama": "REHAN",
+    "divisi": "KITCHEN",
+    "telat_menit": 4,
+    "kejadian": 2,
+    "denda": 4000,
+    "log": [
+      {
+        "tgl": "2026-12-03",
+        "shift": "SORE",
+        "menit": 2,
+        "jam": "15:32"
+      },
+      {
+        "tgl": "2026-12-04",
+        "shift": "SORE",
+        "menit": 2,
+        "jam": "15:32"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "nama": "NISA",
+    "divisi": "KITCHEN",
+    "telat_menit": 5,
+    "kejadian": 2,
+    "denda": 5000,
+    "log": [
+      {
+        "tgl": "2026-12-03",
+        "shift": "PAGI",
+        "menit": 4,
+        "jam": "07:34"
+      },
+      {
+        "tgl": "2026-12-04",
+        "shift": "PAGI",
+        "menit": 1,
+        "jam": "07:31"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "nama": "YUNI",
+    "divisi": "KITCHEN",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 14,
+    "nama": "RONI",
+    "divisi": "KITCHEN",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 15,
+    "nama": "SITI",
+    "divisi": "KITCHEN",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 16,
+    "nama": "FADLI",
+    "divisi": "KITCHEN",
+    "telat_menit": 13,
+    "kejadian": 1,
+    "denda": 13000,
+    "log": [
+      {
+        "tgl": "2026-12-03",
+        "shift": "SORE",
+        "menit": 13,
+        "jam": "15:43"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "nama": "RISKI",
+    "divisi": "KITCHEN",
+    "telat_menit": 32,
+    "kejadian": 3,
+    "denda": 32000,
+    "log": [
+      {
+        "tgl": "2026-12-03",
+        "shift": "SORE",
+        "menit": 11,
+        "jam": "15:41"
+      },
+      {
+        "tgl": "2026-12-03",
+        "shift": "SORE",
+        "menit": 11,
+        "jam": "15:41"
+      },
+      {
+        "tgl": "2026-12-04",
+        "shift": "SORE",
+        "menit": 10,
+        "jam": "15:40"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "nama": "WENDI",
+    "divisi": "KITCHEN",
+    "telat_menit": 0,
+    "kejadian": 0,
+    "denda": 0,
+    "log": []
+  },
+  {
+    "id": 19,
+    "nama": "SISI",
+    "divisi": "KITCHEN",
+    "telat_menit": 37,
+    "kejadian": 2,
+    "denda": 37000,
+    "log": [
+      {
+        "tgl": "2026-12-04",
+        "shift": "PAGI",
+        "menit": 13,
+        "jam": "07:43"
+      },
+      {
+        "tgl": "2026-12-04",
+        "shift": "PAGI",
+        "menit": 24,
+        "jam": "07:54"
+      }
+    ]
+  }
+];
+
+        const KEY_ADMIN_DRAFT = "scooter_admin_json_draft";
+        const KEY_USER_LIVE = "scooter_user_panel_live";
+
+        let currentAdminJson = null;
+        let currentUserData = null;
+
+        function initApp() {
+            const savedAdmin = localStorage.getItem(KEY_ADMIN_DRAFT);
+            if (savedAdmin) {
+                try {
+                    currentAdminJson = JSON.parse(savedAdmin);
+                } catch(e) {
+                    currentAdminJson = structuredClone(initialDefaultData);
+                }
+            } else {
+                currentAdminJson = structuredClone(initialDefaultData);
             }
-          </style>
-        </head>
-        <body>
-          <div class="no-print">
-            <button class="btn-print" onclick="window.print()">Cetak / Simpan PDF Semua Slip Perlembar</button>
-          </div>
-          ${cardsHtml}
-        </body>
-        </html>
-      `);
-      printWin.document.close();
-    }
 
-  </script>
+            const savedUser = localStorage.getItem(KEY_USER_LIVE);
+            if (savedUser) {
+                try {
+                    currentUserData = JSON.parse(savedUser);
+                } catch(e) {
+                    currentUserData = structuredClone(currentAdminJson);
+                }
+            } else {
+                currentUserData = structuredClone(currentAdminJson);
+            }
+
+            document.getElementById('jsonEditor').value = JSON.stringify(currentAdminJson, null, 2);
+            renderUserPanel();
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+
+        function toggleAdminMode() {
+            const panel = document.getElementById('adminPanel');
+            const btnText = document.getElementById('adminBtnText');
+            if (panel.classList.contains('active')) {
+                panel.classList.remove('active');
+                btnText.textContent = "Mode Admin";
+            } else {
+                panel.classList.add('active');
+                btnText.textContent = "Tutup Admin";
+                document.getElementById('jsonEditor').value = JSON.stringify(currentAdminJson, null, 2);
+            }
+        }
+
+        function saveDraftJson() {
+            try {
+                const text = document.getElementById('jsonEditor').value;
+                const parsed = JSON.parse(text);
+                
+                currentAdminJson = structuredClone(parsed);
+                localStorage.setItem(KEY_ADMIN_DRAFT, JSON.stringify(currentAdminJson));
+                
+                showToast("✅ Draf Admin berhasil disimpan (Panel User belum berubah)");
+            } catch(e) {
+                alert("Syntax JSON Tidak Valid! Periksa tanda koma atau kurung quote.");
+            }
+        }
+
+        function extractToUserPanel() {
+            try {
+                const text = document.getElementById('jsonEditor').value;
+                const parsed = JSON.parse(text);
+                
+                currentAdminJson = structuredClone(parsed);
+                localStorage.setItem(KEY_ADMIN_DRAFT, JSON.stringify(currentAdminJson));
+
+                currentUserData = structuredClone(parsed);
+                localStorage.setItem(KEY_USER_LIVE, JSON.stringify(currentUserData));
+
+                renderUserPanel();
+                showToast("⚡ Sukses! Data berhasil di-extract ke Panel User");
+            } catch(e) {
+                alert("Gagal Extract: Format JSON bermasalah!");
+            }
+        }
+
+        function resetToDefault() {
+            if (confirm("Apakah Anda yakin ingin mereset ke data awal pabrik?")) {
+                currentAdminJson = structuredClone(initialDefaultData);
+                currentUserData = structuredClone(initialDefaultData);
+                
+                localStorage.setItem(KEY_ADMIN_DRAFT, JSON.stringify(currentAdminJson));
+                localStorage.setItem(KEY_USER_LIVE, JSON.stringify(currentUserData));
+                
+                document.getElementById('jsonEditor').value = JSON.stringify(currentAdminJson, null, 2);
+                renderUserPanel();
+                showToast("🔄 Data berhasil di-reset ke default");
+            }
+        }
+
+        function getEmployeeList(data) {
+            if (Array.isArray(data)) return data;
+            if (data && Array.isArray(data.karyawan)) return data.karyawan;
+            return [];
+        }
+
+        function renderUserPanel() {
+            if (!currentUserData) return;
+
+            const list = getEmployeeList(currentUserData);
+            const searchKey = document.getElementById('searchInput').value.toLowerCase();
+            const divisiKey = document.getElementById('divisiFilter').value;
+            const statusKey = document.getElementById('statusFilter').value;
+
+            const tbody = document.getElementById('employeeTableBody');
+            tbody.innerHTML = '';
+
+            let totalMenit = 0;
+            let totalKejadian = 0;
+
+            const filteredList = list.filter(emp => {
+                const name = emp.nama || '';
+                const divisi = emp.divisi || '';
+                const menit = emp.telat_menit !== undefined ? emp.telat_menit : (emp.totalMenit || 0);
+
+                const matchName = name.toLowerCase().includes(searchKey);
+                const matchDivisi = divisiKey === "" || divisi === divisiKey;
+                let matchStatus = true;
+                if (statusKey === "AKTIF") matchStatus = menit > 0;
+                if (statusKey === "NIHIL") matchStatus = menit === 0;
+
+                return matchName && matchDivisi && matchStatus;
+            });
+
+            filteredList.forEach(emp => {
+                const name = emp.nama || '';
+                const divisi = emp.divisi || '';
+                const frekuensi = emp.kejadian !== undefined ? emp.kejadian : (emp.frekuensi || 0);
+                const menit = emp.telat_menit !== undefined ? emp.telat_menit : (emp.totalMenit || 0);
+
+                totalMenit += menit;
+                totalKejadian += frekuensi;
+
+                const tr = document.createElement('tr');
+                const badgeClass = divisi === 'BAR' ? 'badge-bar' : 'badge-kitchen';
+
+                tr.innerHTML = `
+                    <td style="font-weight: 600;">${name}</td>
+                    <td><span class="badge-divisi ${badgeClass}">${divisi}</span></td>
+                    <td style="text-align: center;">${frekuensi > 0 ? frekuensi : '-'}</td>
+                    <td style="text-align: right; font-weight: 600;">${menit}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const tarif = (currentUserData.settings && currentUserData.settings.tarifPerMenit) ? currentUserData.settings.tarifPerMenit : 1000;
+            const totalDenda = totalMenit * tarif;
+
+            document.getElementById('totalMenitText').textContent = `${totalMenit} Menit`;
+            document.getElementById('totalKejadianText').textContent = `${totalKejadian} Kali`;
+            document.getElementById('totalDendaText').textContent = `Rp ${totalDenda.toLocaleString('id-ID')}`;
+            document.getElementById('tarifDendaText').textContent = `Rp ${tarif.toLocaleString('id-ID')}/mnt`;
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clockText').textContent = `${h}.${m}.${s}`;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastMsg');
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+
+        window.onload = initApp;
+    </script>
 </body>
 </html>
