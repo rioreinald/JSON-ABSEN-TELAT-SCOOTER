@@ -4,30 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1e293b" />
-  <title>Sistem Keterlambatan & Extract Excel</title>
-  <link rel="stylesheet" href="css/style.css" />
-  <!-- SheetJS (XLSX) untuk membaca & mengekstrak data Excel langsung di browser -->
+  <title>Rekap & Extract Excel</title>
+  <link rel="stylesheet" href="./css/style.css" />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
   <header class="app-header">
     <div class="header-inner">
       <div>
-        <h1>Rekap & Extract Excel</h1>
-        <p class="subtitle">Keterlambatan, Potongan Gaji & Ekstraksi File (.xlsx / .xls / .csv)</p>
+        <h1>Rekap &amp; Extract Excel</h1>
+        <p class="subtitle">Keterlambatan, Potongan Gaji &amp; Ekstraksi File (.xlsx / .xls / .csv)</p>
       </div>
       <span class="badge-env">Web App</span>
     </div>
   </header>
 
   <nav class="tab-bar" role="tablist">
-    <button class="tab-btn active" data-tab="extract-excel" role="tab" aria-selected="true">
+    <button type="button" class="tab-btn active" data-tab="extract-excel" role="tab" aria-selected="true">
       Extract Excel
     </button>
-    <button class="tab-btn" data-tab="rekap-denda" role="tab" aria-selected="false">
+    <button type="button" class="tab-btn" data-tab="rekap-denda" role="tab" aria-selected="false">
       Rekap Denda
     </button>
-    <button class="tab-btn" data-tab="admin-json" role="tab" aria-selected="false">
+    <button type="button" class="tab-btn" data-tab="admin-json" role="tab" aria-selected="false">
       Editor JSON
     </button>
   </nav>
@@ -36,13 +35,13 @@
     <!-- TAB 1: EXTRACT EXCEL -->
     <section id="extract-excel" class="tab-panel active">
       <div class="card">
-        <h2>1. Upload & Ekstrak File Excel</h2>
+        <h2>1. Upload &amp; Ekstrak File Excel</h2>
         <p class="hint">
-          Pilih file <code>.xlsx</code>, <code>.xls</code>, atau <code>.csv</code>. Sistem akan membaca seluruh sheet,
-          mengekstrak baris data secara otomatis, dan memetakannya ke rekap keterlambatan atau mengunduh hasil ekstraksi.
+          Pilih file <code>.xlsx</code>, <code>.xls</code>, atau <code>.csv</code>. Sistem akan membaca sheet,
+          mengekstrak baris data, dan memetakannya ke rekap keterlambatan atau mengunduh hasil ekstraksi.
         </p>
 
-        <div class="dropzone" id="dropzone">
+        <div class="dropzone" id="dropzone" role="button" tabindex="0">
           <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" hidden />
           <div class="dropzone-content">
             <p class="dz-title">Ketuk untuk pilih file Excel</p>
@@ -85,13 +84,11 @@
         </div>
       </div>
 
-      <!-- Ringkasan Statistik Hasil Ekstraksi -->
       <div id="extractStatsCard" class="card hidden">
         <h3>Ringkasan Ekstraksi</h3>
         <div class="stats-grid" id="statsGrid"></div>
       </div>
 
-      <!-- Tabel Hasil Ekstraksi -->
       <div id="extractPreviewCard" class="card hidden">
         <div class="card-header-flex">
           <h3>Pratinjau Data Terekstrak</h3>
@@ -106,7 +103,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: REKAP DENDA KETERLAMBATAN -->
+    <!-- TAB 2: REKAP DENDA -->
     <section id="rekap-denda" class="tab-panel">
       <div class="card">
         <div class="card-header-flex">
@@ -150,12 +147,12 @@
       </div>
     </section>
 
-    <!-- TAB 3: VISUAL JSON ADMIN EDITOR -->
+    <!-- TAB 3: EDITOR JSON -->
     <section id="admin-json" class="tab-panel">
       <div class="card">
-        <h2>Visual JSON Editor & Konfigurasi</h2>
+        <h2>Visual JSON Editor &amp; Konfigurasi</h2>
         <p class="hint">
-          Kelola konfigurasi dan dataset JSON tanpa perlu mengedit struktur mentah secara manual, atau salin/unduh JSON kapan saja.
+          Kelola konfigurasi dan dataset JSON atau salin/unduh JSON kapan saja.
         </p>
         <div class="action-row">
           <button type="button" id="btnFormatJson" class="btn btn-secondary btn-sm">Format JSON</button>
@@ -171,7 +168,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="js/excel-extractor.js"></script>
-  <script src="js/app.js"></script>
+  <script src="./js/excel-extractor.js"></script>
+  <script src="./js/app.js"></script>
 </body>
 </html>

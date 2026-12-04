@@ -16,11 +16,14 @@
     ]
   };
 
+  function cloneDefault() {
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+
   let state = loadState();
   let extractedWorkbook = null;
   let activeSheetName = null;
 
-  // DOM Elements
   const tabBtns = document.querySelectorAll(".tab-btn");
   const tabPanels = document.querySelectorAll(".tab-panel");
   const dropzone = document.getElementById("dropzone");
@@ -52,11 +55,11 @@
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && Array.isArray(parsed.rekap)) {
-          return { ...DEFAULT_STATE, ...parsed };
+          return Object.assign(cloneDefault(), parsed);
         }
       }
     } catch (_) {}
-    return structuredClone(DEFAULT_STATE);
+    return cloneDefault();
   }
 
   function saveState() {
@@ -78,7 +81,6 @@
     showToast._t = setTimeout(() => toast.classList.add("hidden"), 2400);
   }
 
-  // Tab navigation
   tabBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.tab;
@@ -93,8 +95,13 @@
     });
   });
 
-  // File upload handlers
   dropzone.addEventListener("click", () => excelFileInput.click());
+  dropzone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      excelFileInput.click();
+    }
+  });
   dropzone.addEventListener("dragover", (e) => {
     e.preventDefault();
     dropzone.classList.add("dragover");
@@ -217,7 +224,6 @@
       .join("");
   }
 
-  // Export extracted data
   document.getElementById("btnExportExtractedXlsx").addEventListener("click", () => {
     const rows = getFilteredRows();
     if (!rows.length) return showToast("Tidak ada data untuk di-export.");
@@ -239,7 +245,6 @@
     showToast("File .json berhasil diunduh.");
   });
 
-  // Sync extracted rows to Rekap Denda
   document.getElementById("btnSyncToRekap").addEventListener("click", () => {
     const rows = getFilteredRows();
     if (!rows.length) return showToast("Tidak ada baris terekstrak untuk disinkronkan.");
@@ -253,7 +258,6 @@
     showToast(`${mapped.length} data disinkronkan ke Rekap Denda.`);
   });
 
-  // Rekap Denda CRUD & Excel export
   manualEntryForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const nama = document.getElementById("inpNama").value.trim();
@@ -322,7 +326,6 @@
     });
   }
 
-  // JSON Editor
   function syncJsonEditor() {
     jsonEditorArea.value = JSON.stringify(state, null, 2);
     jsonStatusMsg.textContent = "";
@@ -333,7 +336,7 @@
     try {
       const parsed = JSON.parse(jsonEditorArea.value);
       if (parsed && Array.isArray(parsed.rekap)) {
-        state = { ...state, ...parsed };
+        state = Object.assign(cloneDefault(), parsed);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         renderRekapTable();
         jsonStatusMsg.textContent = "JSON valid & tersimpan otomatis.";
@@ -353,7 +356,7 @@
       const parsed = JSON.parse(jsonEditorArea.value);
       jsonEditorArea.value = JSON.stringify(parsed, null, 2);
       showToast("JSON dirapikan.");
-    } catch (err) {
+    } catch (_) {
       showToast("JSON tidak valid.");
     }
   });
@@ -375,7 +378,7 @@
   });
 
   document.getElementById("btnResetDefault").addEventListener("click", () => {
-    state = structuredClone(DEFAULT_STATE);
+    state = cloneDefault();
     saveState();
     renderRekapTable();
     showToast("Data dikembalikan ke default.");
@@ -389,7 +392,6 @@
       .replace(/"/g, "&quot;");
   }
 
-  // Initial render
   renderRekapTable();
   syncJsonEditor();
 })();

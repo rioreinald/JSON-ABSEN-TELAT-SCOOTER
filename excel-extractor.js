@@ -103,9 +103,6 @@ const ExcelExtractor = (() => {
     return isNaN(num) ? 0 : num;
   }
 
-  /**
-   * Memetakan baris hasil ekstrak Excel ke struktur rekap keterlambatan (nama, dept, menit, denda).
-   */
   function mapToRekapKeterlambatan(rows) {
     if (!Array.isArray(rows) || rows.length === 0) return [];
 
