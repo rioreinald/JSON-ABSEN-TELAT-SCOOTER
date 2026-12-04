@@ -422,6 +422,17 @@
             background: white;
         }
 
+        .calc-preview {
+            background: #fef3c7;
+            border: 1px dashed #f59e0b;
+            padding: 6px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            color: #92400e;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
         .btn-add-log {
             width: 100%;
             background: #d97706;
@@ -741,7 +752,7 @@
 
         <div class="admin-section" id="adminPanel">
             <div class="admin-header-bar">
-                <span class="admin-title">📝 Admin Panel (Per 1 Individu)</span>
+                <span class="admin-title">📝 Admin Panel (Hitung Otomatis Keterlambatan)</span>
                 <span style="font-size: 11px; color: var(--text-muted);">Excel • PNG • ZIP JSON</span>
             </div>
 
@@ -1278,17 +1289,36 @@
             }
         }
 
+        function recalculateEmployee(emp) {
+            if (!Array.isArray(emp.log)) emp.log = [];
+            
+            // Automatic recalculation based on log items
+            let totalMenit = 0;
+            emp.log.forEach(l => {
+                totalMenit += Math.max(0, parseInt(l.menit) || 0);
+            });
+
+            emp.kejadian = emp.log.length;
+            emp.telat_menit = totalMenit;
+            emp.denda = totalMenit * TARIF_PER_MENIT;
+        }
+
         function getNormalizedData() {
             return appData.map((emp, idx) => {
-                const menit = Math.max(0, parseInt(emp.telat_menit !== undefined ? emp.telat_menit : (emp.totalMenit || 0)) || 0);
-                const kejadian = Math.max(0, parseInt(emp.kejadian !== undefined ? emp.kejadian : (emp.frekuensi || 0)) || 0);
                 const logs = Array.isArray(emp.log) ? emp.log : [];
-                const denda = menit * TARIF_PER_MENIT;
+                let totalMenit = 0;
+                if (logs.length > 0) {
+                    logs.forEach(l => { totalMenit += Math.max(0, parseInt(l.menit) || 0); });
+                } else {
+                    totalMenit = Math.max(0, parseInt(emp.telat_menit !== undefined ? emp.telat_menit : (emp.totalMenit || 0)) || 0);
+                }
+                const kejadian = logs.length > 0 ? logs.length : Math.max(0, parseInt(emp.kejadian !== undefined ? emp.kejadian : (emp.frekuensi || 0)) || 0);
+                const denda = totalMenit * TARIF_PER_MENIT;
                 return {
                     id: emp.id || (idx + 1),
                     nama: (emp.nama || "").toUpperCase(),
                     divisi: emp.divisi || "BAR",
-                    telat_menit: menit,
+                    telat_menit: totalMenit,
                     kejadian: kejadian,
                     denda: denda,
                     log: logs
@@ -1374,7 +1404,6 @@
             });
 
             const lastRow = startRow + Math.max(rows.length - 1, 0);
-            const totalRow = lastRow + 1;
 
             if (rows.length > 0) {
                 aoa.push([
@@ -1783,6 +1812,34 @@
             }
         }
 
+        function calculateAutoDelay() {
+            const shift = document.getElementById('log_shift') ? document.getElementById('log_shift').value : "PAGI";
+            const jamInput = document.getElementById('log_jam') ? document.getElementById('log_jam').value : "";
+            const previewEl = document.getElementById('calcPreviewText');
+            const menitInput = document.getElementById('log_menit');
+
+            if (!jamInput || !menitInput) return;
+
+            const targetTimeStr = shift === "SORE" ? shiftConfig.SORE : shiftConfig.PAGI;
+            const [targetH, targetM] = targetTimeStr.split(':').map(Number);
+            const [inputH, inputM] = jamInput.split(':').map(Number);
+
+            const targetTotalMinutes = targetH * 60 + targetM;
+            const inputTotalMinutes = inputH * 60 + inputM;
+
+            let diff = inputTotalMinutes - targetTotalMinutes;
+            if (diff < 0) diff = 0; // Datang lebih awal atau tepat waktu
+
+            menitInput.value = diff;
+            if (previewEl) {
+                if (diff > 0) {
+                    previewEl.innerHTML = `⏱️ Jam Masuk (${jamInput}) vs Acuan (${targetTimeStr}) ➔ <strong>Telat ${diff} Menit</strong> (Denda: Rp ${(diff * TARIF_PER_MENIT).toLocaleString('id-ID')})`;
+                } else {
+                    previewEl.innerHTML = `✅ Jam Masuk (${jamInput}) ➔ Tepat Waktu / Lebih Awal (0 Menit)`;
+                }
+            }
+        }
+
         function renderSingleEmployeeEditor() {
             const container = document.getElementById('singleEmployeeEditor');
             if (selectedEmpId === null || appData.length === 0) {
@@ -1792,6 +1849,8 @@
 
             const emp = appData.find(e => e.id === selectedEmpId);
             if (!emp) return;
+
+            recalculateEmployee(emp);
 
             if (!Array.isArray(emp.log)) emp.log = [];
             const badgeClass = emp.divisi === 'BAR' ? 'badge-bar' : 'badge-kitchen';
@@ -1828,32 +1887,35 @@
 
                     <div class="stats-edit-row">
                         <div class="stat-box">
-                            <label class="stat-label" for="single_kejadian">Jumlah Kejadian</label>
+                            <label class="stat-label" for="single_kejadian">Jumlah Kejadian (Otomatis)</label>
                             <input type="number" class="input-num-full" id="single_kejadian" value="${emp.kejadian || 0}" min="0" onchange="commitAndSaveField()">
                         </div>
                         <div class="stat-box">
-                            <label class="stat-label" for="single_menit">Total Menit Telat</label>
+                            <label class="stat-label" for="single_menit">Total Menit Telat (Otomatis)</label>
                             <input type="number" class="input-num-full" id="single_menit" value="${emp.telat_menit || 0}" min="0" onchange="commitAndSaveField()">
                         </div>
                     </div>
 
                     <div class="quick-log-box">
-                        <div class="quick-log-title">⚡ Catat Telat Baru (Acuan Pagi: ${shiftConfig.PAGI} | Sore: ${shiftConfig.SORE})</div>
+                        <div class="quick-log-title">⚡ Input Jam Masuk (Menit & Denda Terhitung Otomatis)</div>
                         <div class="quick-log-grid">
                             <input type="date" class="mini-input" id="log_tgl" value="2026-12-04">
-                            <select class="mini-input" id="log_shift">
+                            <select class="mini-input" id="log_shift" onchange="calculateAutoDelay()">
                                 <option value="PAGI">PAGI (${shiftConfig.PAGI})</option>
                                 <option value="SORE">SORE (${shiftConfig.SORE})</option>
                             </select>
-                            <input type="number" class="mini-input" id="log_menit" placeholder="Menit telat" min="1">
-                            <input type="time" class="mini-input" id="log_jam" value="07:45">
+                            <input type="time" class="mini-input" id="log_jam" value="07:45" onchange="calculateAutoDelay()" oninput="calculateAutoDelay()">
+                            <input type="number" class="mini-input" id="log_menit" placeholder="Menit telat (otomatis)" min="0">
                         </div>
+                        <div class="calc-preview" id="calcPreviewText">⏱️ Masukkan jam kedatangan karyawan untuk kalkulasi otomatis</div>
                         <button class="btn-add-log" onclick="addLogToEmployee(${emp.id})">+ Tambah Catatan Log</button>
                     </div>
 
                     ${logHtml}
                 </div>
             `;
+
+            setTimeout(calculateAutoDelay, 50);
         }
 
         function commitAndSaveField() {
@@ -1873,7 +1935,7 @@
             const jam = document.getElementById('log_jam').value || "";
 
             if (menit <= 0) {
-                alert("Masukkan jumlah menit telat lebih dari 0.");
+                alert("Masukkan jam kedatangan yang terlambat dari acuan shift.");
                 return;
             }
 
@@ -1888,9 +1950,7 @@
                 jam_jadwal_acuan: acuan
             });
 
-            emp.kejadian = (parseInt(emp.kejadian) || 0) + 1;
-            emp.telat_menit = (parseInt(emp.telat_menit) || 0) + menit;
-            emp.denda = emp.telat_menit * TARIF_PER_MENIT;
+            recalculateEmployee(emp);
 
             persistToBrowser(true);
             renderSingleEmployeeEditor();
@@ -1950,11 +2010,7 @@
             const emp = appData.find(e => e.id === empId);
             if (emp && emp.log && emp.log[logIndex]) {
                 const deletedLog = emp.log.splice(logIndex, 1)[0];
-                if (deletedLog.menit) {
-                    emp.telat_menit = Math.max(0, (parseInt(emp.telat_menit) || 0) - (parseInt(deletedLog.menit) || 0));
-                    emp.kejadian = Math.max(0, (parseInt(emp.kejadian) || 0) - 1);
-                    emp.denda = emp.telat_menit * TARIF_PER_MENIT;
-                }
+                recalculateEmployee(emp);
                 persistToBrowser(true);
                 renderSingleEmployeeEditor();
                 renderUserPanel();
