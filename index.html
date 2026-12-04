@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Scooter Operations - Absensi & Denda</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <style>
         :root {
             --bg-main: #f4f6fb;
@@ -97,6 +98,8 @@
             border: 1px solid var(--border-color);
             display: flex;
             justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .admin-section {
@@ -175,6 +178,43 @@
             font-size: 13px;
             font-weight: 700;
             color: #0f172a;
+        }
+
+        .zip-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-zip-extract {
+            flex: 1;
+            min-width: 150px;
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-zip-export {
+            background: #e0e7ff;
+            color: #1e3a8a;
+            border: 1px solid #c7d2fe;
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .zip-helper {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            line-height: 1.4;
         }
 
         .add-emp-row {
@@ -578,16 +618,32 @@
     <div class="container">
         <div class="status-bar">
             <span>Waktu Cek: <strong id="clockText">17.13.44</strong></span>
-            <span id="dataStatus">Shift Pagi: <strong id="labelShiftPagi">07:30</strong> • Sore: <strong id="labelShiftSore">15:30</strong></span>
+            <span>Shift Pagi: <strong id="labelShiftPagi">07:30</strong> • Sore: <strong id="labelShiftSore">15:30</strong></span>
+            <span id="syncBadge">Sync: Lokal</span>
         </div>
 
         <div class="admin-section" id="adminPanel">
             <div class="admin-header-bar">
                 <span class="admin-title">📝 Admin Panel (Per 1 Individu)</span>
-                <span style="font-size: 11px; color: var(--text-muted);">Mode Form Saja</span>
+                <span style="font-size: 11px; color: var(--text-muted);">Persistensi Aman</span>
             </div>
 
-            <!-- 1. Pengaturan Dasar Shift -->
+            <!-- 1. Extract / Unduh ZIP JSON -->
+            <div class="sub-card">
+                <div class="sub-card-title">
+                    <span>📦 Extract / Unduh File ZIP JSON</span>
+                    <span style="font-size: 10px; color: var(--text-muted);">Data browser tetap tersimpan</span>
+                </div>
+                <div class="zip-row">
+                    <button class="btn-zip-extract" onclick="extractZipJson()">⬇️ Extract ZIP JSON (Data Aktif)</button>
+                    <button class="btn-zip-export" onclick="downloadJsonOnly()">📄 Unduh data.json</button>
+                </div>
+                <div class="zip-helper">
+                    Extract menghasilkan ZIP berisi <strong>data.json</strong> (dan <strong>shift_config.json</strong>) sesuai data terbaru di browser Anda, tanpa mereset tampilan browser. Upload isi <strong>data.json</strong> ke hosting/link user agar pengguna lain melihat data yang sama.
+                </div>
+            </div>
+
+            <!-- 2. Pengaturan Dasar Shift -->
             <div class="sub-card">
                 <div class="sub-card-title">
                     <span>🕒 Pengaturan Dasar Jam Shift</span>
@@ -605,7 +661,7 @@
                 </div>
             </div>
 
-            <!-- 2. Tambah Karyawan Baru -->
+            <!-- 3. Tambah Karyawan Baru -->
             <div class="sub-card">
                 <div class="sub-card-title">➕ Tambah Karyawan Baru</div>
                 <div class="add-emp-row">
@@ -618,7 +674,7 @@
                 </div>
             </div>
 
-            <!-- 3. Pilih & Edit 1 Individu -->
+            <!-- 4. Pilih & Edit 1 Individu -->
             <div class="sub-card" style="margin-bottom: 8px;">
                 <div class="sub-card-title">👤 Pilih Karyawan (Tampilan 1 Individu)</div>
                 <div class="selector-bar">
@@ -999,15 +1055,17 @@
   "SORE": "15:30"
 };
 
-        const KEY_STORE_DATA = "scooter_operations_data_v5";
-        const KEY_SHIFT_CONFIG = "scooter_shift_config_v2";
+        // Key utama browser (tidak ditimpa oleh file data.json eksternal jika browser sudah punya perubahan)
+        const KEY_BROWSER_DATA = "scooter_operations_browser_state_v1";
+        const KEY_BROWSER_SHIFT = "scooter_operations_shift_state_v1";
+        const KEY_BROWSER_MODIFIED = "scooter_operations_user_modified_v1";
 
         let appData = [];
         let shiftConfig = structuredClone(defaultShift);
         let selectedEmpId = null;
 
-        function initApp() {
-            const savedShift = localStorage.getItem(KEY_SHIFT_CONFIG);
+        async function initApp() {
+            const savedShift = localStorage.getItem(KEY_BROWSER_SHIFT);
             if (savedShift) {
                 try {
                     shiftConfig = { ...structuredClone(defaultShift), ...JSON.parse(savedShift) };
@@ -1016,15 +1074,36 @@
                 }
             }
 
-            const savedData = localStorage.getItem(KEY_STORE_DATA);
-            if (savedData) {
+            const hasBrowserChanges = localStorage.getItem(KEY_BROWSER_MODIFIED) === "true";
+            const savedBrowserData = localStorage.getItem(KEY_BROWSER_DATA);
+
+            if (hasBrowserChanges && savedBrowserData) {
+                // Prioritaskan data yang sudah diubah di browser agar tidak pernah kereset
                 try {
-                    appData = JSON.parse(savedData);
+                    appData = JSON.parse(savedBrowserData);
+                    document.getElementById('syncBadge').textContent = "Sync: Perubahan Browser Aktif";
                 } catch(e) {
                     appData = structuredClone(initialDefaultData);
                 }
             } else {
-                appData = structuredClone(initialDefaultData);
+                // Jika belum pernah diubah di browser (misalnya pengguna baru membuka link setelah data.json diupdate),
+                // coba ambil file data.json terbaru dari server/folder link
+                const remoteJson = await fetchRemoteDataJson();
+                if (remoteJson && Array.isArray(remoteJson) && remoteJson.length > 0) {
+                    appData = remoteJson;
+                    localStorage.setItem(KEY_BROWSER_DATA, JSON.stringify(appData));
+                    document.getElementById('syncBadge').textContent = "Sync: Terupdate dari data.json";
+                } else if (savedBrowserData) {
+                    try {
+                        appData = JSON.parse(savedBrowserData);
+                        document.getElementById('syncBadge').textContent = "Sync: Lokal";
+                    } catch(e) {
+                        appData = structuredClone(initialDefaultData);
+                    }
+                } else {
+                    appData = structuredClone(initialDefaultData);
+                    document.getElementById('syncBadge').textContent = "Sync: Bawaan";
+                }
             }
 
             if (appData.length > 0) {
@@ -1039,6 +1118,26 @@
             setInterval(updateClock, 1000);
         }
 
+        async function fetchRemoteDataJson() {
+            try {
+                const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
+                if (!res.ok) return null;
+                const data = await res.json();
+                return Array.isArray(data) ? data : null;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function persistToBrowser(markAsModified = true) {
+            localStorage.setItem(KEY_BROWSER_DATA, JSON.stringify(appData));
+            localStorage.setItem(KEY_BROWSER_SHIFT, JSON.stringify(shiftConfig));
+            if (markAsModified) {
+                localStorage.setItem(KEY_BROWSER_MODIFIED, "true");
+                document.getElementById('syncBadge').textContent = "Sync: Perubahan Browser Aktif";
+            }
+        }
+
         function syncShiftInputs() {
             document.getElementById('shiftPagiInput').value = shiftConfig.PAGI || "07:30";
             document.getElementById('shiftSoreInput').value = shiftConfig.SORE || "15:30";
@@ -1051,9 +1150,9 @@
             shiftConfig.SORE = document.getElementById('shiftSoreInput').value || "15:30";
             document.getElementById('labelShiftPagi').textContent = shiftConfig.PAGI;
             document.getElementById('labelShiftSore').textContent = shiftConfig.SORE;
-            localStorage.setItem(KEY_SHIFT_CONFIG, JSON.stringify(shiftConfig));
+            persistToBrowser(true);
             renderSingleEmployeeEditor();
-            showToast("🕒 Jam dasar shift diperbarui");
+            showToast("🕒 Jam dasar shift disimpan di browser");
         }
 
         function toggleAdminMode() {
@@ -1068,6 +1167,75 @@
                 renderIndividualSelector();
                 renderSingleEmployeeEditor();
             }
+        }
+
+        async function extractZipJson() {
+            commitCurrentIndividualFields();
+            updateShiftConfig();
+            persistToBrowser(true);
+
+            if (typeof JSZip === "undefined") {
+                downloadJsonOnly();
+                return;
+            }
+
+            try {
+                const zip = new JSZip();
+                const cleanData = appData.map((item, idx) => ({
+                    id: item.id || idx + 1,
+                    nama: (item.nama || "").toUpperCase(),
+                    divisi: item.divisi || "BAR",
+                    telat_menit: Math.max(0, parseInt(item.telat_menit) || 0),
+                    kejadian: Math.max(0, parseInt(item.kejadian) || 0),
+                    denda: Math.max(0, (parseInt(item.telat_menit) || 0) * 1000),
+                    log: Array.isArray(item.log) ? item.log : []
+                }));
+
+                zip.file("data.json", JSON.stringify(cleanData, null, 2));
+                zip.file("shift_config.json", JSON.stringify(shiftConfig, null, 2));
+
+                const blob = await zip.generateAsync({ type: "blob" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                const stamp = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = `scooter_data_json_${stamp}.zip`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+                showToast("📦 ZIP JSON berhasil di-extract (data browser tetap aman)");
+            } catch (e) {
+                downloadJsonOnly();
+            }
+        }
+
+        function downloadJsonOnly() {
+            commitCurrentIndividualFields();
+            persistToBrowser(true);
+
+            const cleanData = appData.map((item, idx) => ({
+                id: item.id || idx + 1,
+                nama: (item.nama || "").toUpperCase(),
+                divisi: item.divisi || "BAR",
+                telat_menit: Math.max(0, parseInt(item.telat_menit) || 0),
+                kejadian: Math.max(0, parseInt(item.kejadian) || 0),
+                denda: Math.max(0, (parseInt(item.telat_menit) || 0) * 1000),
+                log: Array.isArray(item.log) ? item.log : []
+            }));
+
+            const blob = new Blob([JSON.stringify(cleanData, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "data.json";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            showToast("📄 data.json diunduh (data browser tetap tersimpan)");
         }
 
         function renderIndividualSelector() {
@@ -1098,6 +1266,7 @@
 
         function onSelectIndividual() {
             commitCurrentIndividualFields();
+            persistToBrowser(true);
             const val = parseInt(document.getElementById('individualSelect').value);
             if (!isNaN(val)) {
                 selectedEmpId = val;
@@ -1108,6 +1277,7 @@
         function stepEmployee(delta) {
             if (appData.length === 0) return;
             commitCurrentIndividualFields();
+            persistToBrowser(true);
             const idx = appData.findIndex(e => e.id === selectedEmpId);
             const safeIdx = idx === -1 ? 0 : idx;
             const nextIdx = (safeIdx + delta + appData.length) % appData.length;
@@ -1176,11 +1346,11 @@
                     <div class="stats-edit-row">
                         <div class="stat-box">
                             <label class="stat-label" for="single_kejadian">Jumlah Kejadian</label>
-                            <input type="number" class="input-num-full" id="single_kejadian" value="${emp.kejadian || 0}" min="0">
+                            <input type="number" class="input-num-full" id="single_kejadian" value="${emp.kejadian || 0}" min="0" onchange="commitAndSaveField()">
                         </div>
                         <div class="stat-box">
                             <label class="stat-label" for="single_menit">Total Menit Telat</label>
-                            <input type="number" class="input-num-full" id="single_menit" value="${emp.telat_menit || 0}" min="0">
+                            <input type="number" class="input-num-full" id="single_menit" value="${emp.telat_menit || 0}" min="0" onchange="commitAndSaveField()">
                         </div>
                     </div>
 
@@ -1201,6 +1371,12 @@
                     ${logHtml}
                 </div>
             `;
+        }
+
+        function commitAndSaveField() {
+            commitCurrentIndividualFields();
+            persistToBrowser(true);
+            renderUserPanel();
         }
 
         function addLogToEmployee(empId) {
@@ -1233,7 +1409,9 @@
             emp.telat_menit = (parseInt(emp.telat_menit) || 0) + menit;
             emp.denda = emp.telat_menit * 1000;
 
+            persistToBrowser(true);
             renderSingleEmployeeEditor();
+            renderUserPanel();
             showToast(`➕ Log ${menit} menit ditambahkan untuk ${emp.nama}`);
         }
 
@@ -1263,8 +1441,10 @@
             appData.unshift(newEmp);
             selectedEmpId = newEmp.id;
             nameInput.value = '';
+            persistToBrowser(true);
             renderIndividualSelector();
             renderSingleEmployeeEditor();
+            renderUserPanel();
             showToast(`✅ Karyawan ${nama} ditambahkan`);
         }
 
@@ -1274,8 +1454,10 @@
             if (confirm(`Hapus karyawan "${emp.nama}"?`)) {
                 appData = appData.filter(e => e.id !== empId);
                 selectedEmpId = appData.length > 0 ? appData[0].id : null;
+                persistToBrowser(true);
                 renderIndividualSelector();
                 renderSingleEmployeeEditor();
+                renderUserPanel();
                 showToast(`🗑️ Karyawan ${emp.nama} dihapus`);
             }
         }
@@ -1290,7 +1472,9 @@
                     emp.kejadian = Math.max(0, (parseInt(emp.kejadian) || 0) - 1);
                     emp.denda = emp.telat_menit * 1000;
                 }
+                persistToBrowser(true);
                 renderSingleEmployeeEditor();
+                renderUserPanel();
                 showToast(`🗑️ Catatan log ${deletedLog.tgl || ''} dihapus`);
             }
         }
@@ -1298,23 +1482,27 @@
         function saveAndApplyChanges() {
             commitCurrentIndividualFields();
             updateShiftConfig();
-            localStorage.setItem(KEY_STORE_DATA, JSON.stringify(appData));
+            persistToBrowser(true);
             renderUserPanel();
-            showToast("✅ Tersimpan & tampilan user diperbarui!");
+            showToast("✅ Tersimpan di browser & tampilan user diperbarui!");
         }
 
-        function resetToDefault() {
-            if (confirm("Reset seluruh data & pengaturan shift ke awal?")) {
-                appData = structuredClone(initialDefaultData);
+        async function resetToDefault() {
+            if (confirm("Reset data browser dan sinkronkan ulang ke data.json/awal?")) {
+                localStorage.removeItem(KEY_BROWSER_MODIFIED);
+                const remoteJson = await fetchRemoteDataJson();
+                appData = (remoteJson && Array.isArray(remoteJson) && remoteJson.length > 0)
+                    ? remoteJson
+                    : structuredClone(initialDefaultData);
                 shiftConfig = structuredClone(defaultShift);
                 selectedEmpId = appData.length > 0 ? appData[0].id : null;
-                localStorage.setItem(KEY_STORE_DATA, JSON.stringify(appData));
-                localStorage.setItem(KEY_SHIFT_CONFIG, JSON.stringify(shiftConfig));
+                persistToBrowser(false);
+                document.getElementById('syncBadge').textContent = remoteJson ? "Sync: Terupdate dari data.json" : "Sync: Bawaan";
                 syncShiftInputs();
                 renderIndividualSelector();
                 renderSingleEmployeeEditor();
                 renderUserPanel();
-                showToast("🔄 Data berhasil di-reset!");
+                showToast("🔄 Data di-reset ke data terbaru!");
             }
         }
 
